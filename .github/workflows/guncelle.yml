@@ -1,0 +1,29 @@
+name: Guncelle
+on:
+  schedule:
+    - cron: "17 */4 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: guncelle
+jobs:
+  tara:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python crawl.py
+      - name: Yeni magaza ara (gunde bir)
+        continue-on-error: true
+        env:
+          BRAVE_API_KEY: ${{ secrets.BRAVE_API_KEY }}
+        run: if [ "$(date -u +%H)" -lt 4 ] || [ "${{ github.event_name }}" = workflow_dispatch ]; then python discover.py; fi
+      - run: |
+          git config user.name "poketakip-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add docs/data.json
+          [ -f adaylar.md ] && git add adaylar.md
+          git diff --cached --quiet || (git commit -m "Veri guncellemesi" && git push)
