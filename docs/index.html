@@ -61,8 +61,8 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--link)}
 #more{display:block;margin:20px auto}#more[hidden]{display:none}
 h2{font-size:20px;margin:40px 0 10px}
 #shops{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;list-style:none;padding:0;margin:0}
-#shops a{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 13px;text-decoration:none;font-weight:600}
-#shops a:hover{border-color:var(--link)}#shops span{display:block;font-weight:400}
+#shops li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 13px}#shops a{display:block;text-decoration:none;font-weight:600}#shops a.gl{font-weight:400;font-size:13px;color:var(--link);text-decoration:underline;padding:8px 0 2px}
+#shops li:hover{border-color:var(--link)}#shops span{display:block;font-weight:400}
 footer{margin:36px 0 40px;color:var(--mut);font-size:13px;max-width:75ch}
 @media(max-width:640px){.tools{position:static}input[type=search]{flex-basis:100%}select{flex:1 1 45%}.grid.cmp{grid-template-columns:1fr}
 .grid:not(.cmp){grid-template-columns:1fr 1fr;gap:10px}.pic{height:140px}.body{padding:10px}.price{font-size:18px}.price s{display:block;margin:0}}
@@ -104,6 +104,9 @@ const recent = d => d && Date.now() - new Date(d) < 3 * 864e5;
 const TYPES = ['Kapalı ürünler', 'Booster Box', 'Elite Trainer Box', 'Booster Bundle', 'Booster Pack', 'Blister', 'Tin', 'Koleksiyon kutusu', 'Tekli kart', 'Graded', 'Aksesuar', 'Diğer'];
 const LOOSE = new Set(['Tekli kart', 'Graded', 'Aksesuar', 'Diğer']);
 const ORDER = Object.fromEntries(TYPES.map((t, i) => [t, i]));
+// Google işletme kimlikleri (place ID). Puanlar Google kuralları gereği burada saklanmaz, bağlantıyla açılır.
+const GOOGLE = {'PokeTyphoons': 'ChIJOeavgFCvyhQRIA7vsIzmoKk', 'Card House': 'ChIJryUUCy63yhQRTqrCLrqerqI', 'Mega Collectable': 'ChIJ5YVPcsy7yhQRnssKDbHi6t0', 'VAULTR TCG': 'ChIJS9MhQoCFwxQRSsfaQcAfPE4'};
+const gmaps = n => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(n) + '&query_place_id=' + GOOGLE[n];
 let items = [], type = TYPES[0], view = 'cmp', limit = 48;
 
 const pic = src => {
@@ -172,7 +175,9 @@ fetch('data.json', {cache: 'no-cache'}).then(r => { if (!r.ok) throw 0; return r
   const live = d.shops.filter(s => s.status === 'ok' && s.products.length);
   for (const s of live) {
     $('shop').append(el('option', '', s.name));
-    $('shops').append(el('li', '', link(el('a', '', s.name, el('span', 'sm', s.products.length.toLocaleString('tr-TR') + ' ürün · ' + ago(s.updated))), s.url)));
+    const g = GOOGLE[s.name] && link(el('a', 'gl', 'Google puanı ve yorumları'), gmaps(s.name));
+    if (g) g.setAttribute('aria-label', s.name + ' Google puanı ve yorumları');
+    $('shops').append(el('li', '', link(el('a', '', s.name, el('span', 'sm', s.products.length.toLocaleString('tr-TR') + ' ürün · ' + ago(s.updated))), s.url), g));
     for (const p of s.products) items.push({...p, shop: s.name, hay: norm([p.name, p.type, p.lang, s.name, p.type === 'Elite Trainer Box' ? 'etb' : ''].join(' '))});
   }
   $('nShops').textContent = live.length;
