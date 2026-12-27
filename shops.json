@@ -8,7 +8,7 @@
   {"name": "TheCardFather", "url": "https://thecardfather.com.tr"},
   {"name": "VAULTR TCG", "url": "https://vaultrtcg.com", "sitemap": "pokemon"},
   {"name": "Slab and Pack", "url": "https://slabandpack.com"},
-  {"name": "Kartolog", "url": "https://kartolog.com", "sitemap": "booster|elite-trainer|bundle|blister|-tin-|collection-box", "max": 200, "stock_unverified": true},
+  {"name": "Kartolog", "url": "https://kartolog.com", "sitemap": "^(?!.*/kart/).*(pokemon|booster|elite-trainer)", "max": 200, "stock_unverified": true},
   {"name": "House of Collectibles", "url": "https://houseofcollectibles.com.tr"},
   {"name": "PHD Collectibles", "url": "https://www.phdcollectibles.com", "sitemap": "pokemon"},
   {"name": "Gorilla Custom Cards", "url": "https://www.gorillacustomcards.com"}
