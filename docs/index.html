@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Poké Takip</title>
 <meta name="description" content="Türkiye'deki Pokémon TCG mağazalarının fiyat ve stoklarını tek sayfada karşılaştırın.">
-<meta name="theme-color" content="#14213d">
+<meta name="theme-color" content="#b3261e">
 <link rel="icon" type="image/svg+xml" href="logo.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta property="og:title" content="Poké Takip">
@@ -13,8 +13,8 @@
 <meta property="og:image" content="https://drpmr93.github.io/poketakip/paylasim.png">
 <meta name="twitter:card" content="summary_large_image">
 <style>
-:root{--bg:#f3f4f7;--card:#fff;--fg:#14213d;--mut:#5d6780;--line:#dde1ea;--ink:#14213d;--sun:#fcbf30;--ok:#0b7a4b;--okbg:#e0f5ea;--no:#9b2c3f;--nobg:#fae7ea;--sel:#14213d;--selfg:#fff;--link:#1f4fbf}
-@media(prefers-color-scheme:dark){:root{--bg:#0d1322;--card:#161e33;--fg:#edf0f8;--mut:#9aa5c0;--line:#28324d;--ink:#0a0f1c;--ok:#6fe0ab;--okbg:#113527;--no:#ff9fb0;--nobg:#3c1a24;--sel:#fcbf30;--selfg:#14213d;--link:#9dbcff}}
+:root{--bg:#f7f4f2;--card:#fff;--fg:#26191a;--mut:#6d5f5f;--line:#e6dedb;--ink:#b3261e;--sun:#ffd23f;--ok:#0b7a4b;--okbg:#e0f5ea;--no:#6d5f5f;--nobg:#eeeae8;--sel:#b3261e;--selfg:#fff;--link:#b3261e}
+@media(prefers-color-scheme:dark){:root{--bg:#171112;--card:#231b1c;--fg:#f7efee;--mut:#b5a6a5;--line:#3b2f30;--ink:#8c1d17;--ok:#6fe0ab;--okbg:#113527;--no:#b5a6a5;--nobg:#342a2b;--sel:#ffd23f;--selfg:#26191a;--link:#ffb4ab}}
 *{box-sizing:border-box}
 body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--fg)}
 .wrap{max-width:1180px;margin:0 auto;padding:0 16px}
@@ -23,9 +23,9 @@ a{color:inherit}button,input,select{font:inherit;color:inherit}
 header{background:var(--ink);color:#fff;padding:26px 0 22px;border-bottom:4px solid var(--sun)}
 header .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px}
 h1{margin:0;font-size:30px;letter-spacing:-.03em}h1 i{font-style:normal;color:var(--sun)}
-.brand{display:flex;align-items:center;gap:12px}.brand img{flex:none}header p{margin:4px 0 0;color:#c4ccdf}
+.brand{display:flex;align-items:center;gap:12px}.brand img{flex:none}header p{margin:4px 0 0;color:#ffe3df}
 .stats{display:flex;gap:26px;margin:0}.stats div{display:flex;flex-direction:column-reverse}
-.stats dd{margin:0;font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}.stats dt{color:#c4ccdf;font-size:13px}
+.stats dd{margin:0;font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}.stats dt{color:#ffe3df;font-size:13px}
 .tools{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0 10px;border-bottom:1px solid var(--line)}
 .bar{display:flex;gap:8px;flex-wrap:wrap}
 input[type=search],select{height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);min-width:0}
@@ -43,14 +43,14 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--link)}
 .grid.cmp{grid-template-columns:repeat(auto-fill,minmax(330px,1fr))}
 .item,.group{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .item{display:flex;flex-direction:column;text-decoration:none;transition:border-color .15s,box-shadow .15s}
-.item:hover{border-color:var(--link);box-shadow:0 6px 20px #14213d1f}
+.item:hover{border-color:var(--link);box-shadow:0 6px 20px #26191a1f}
 .pic{height:190px;background:#fff;display:flex;align-items:center;justify-content:center;color:#7b849b;font-size:13px;padding:10px;border-bottom:1px solid var(--line)}
 .pic img{max-width:100%;max-height:100%;object-fit:contain}
 .body{display:flex;flex-direction:column;gap:7px;padding:13px;flex:1}
 .name{font-weight:600;flex:1;overflow-wrap:anywhere}.sm{color:var(--mut);font-size:13px}
 .price{font-size:21px;font-weight:700;font-variant-numeric:tabular-nums}.price s{font-size:14px;font-weight:400;color:var(--mut);margin-left:6px}
 .tags{display:flex;gap:5px;flex-wrap:wrap}.tag{font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mut)}
-.in{background:var(--okbg);color:var(--ok);border-color:transparent}.out{background:var(--nobg);color:var(--no);border-color:transparent}.hot{background:var(--sun);color:#14213d;border-color:transparent}
+.in{background:var(--okbg);color:var(--ok);border-color:transparent}.out{background:var(--nobg);color:var(--no);border-color:transparent}.hot{background:var(--sun);color:#26191a;border-color:transparent}
 .gh{display:flex;gap:12px;padding:13px;align-items:center}.gh .pic{width:84px;height:84px;flex:none;border:1px solid var(--line);border-radius:10px;padding:5px;text-align:center}
 .gh h3{margin:0 0 3px;font-size:16px;line-height:1.3}
 .group ul{list-style:none;margin:0;padding:0}.group li{border-top:1px solid var(--line)}
@@ -71,7 +71,7 @@ footer{margin:36px 0 40px;color:var(--mut);font-size:13px;max-width:75ch}
 </head>
 <body>
 <header><div class="wrap">
-  <div class="brand"><img src="logo-mark.svg" alt="" width="64" height="64"><div><h1>Poké <i>Takip</i></h1><p>Türkiye'deki Pokémon TCG mağazaları tek sayfada</p></div></div>
+  <div class="brand"><img src="logo-mark.svg" alt="" width="51" height="64"><div><h1>Poké <i>Takip</i></h1><p>Türkiye'deki Pokémon TCG mağazaları tek sayfada</p></div></div>
   <dl class="stats"><div><dt>mağaza</dt><dd id="nShops">–</dd></div><div><dt>ürün</dt><dd id="nItems">–</dd></div><div><dt>stokta</dt><dd id="nStock">–</dd></div></dl>
 </div></header>
 <main class="wrap">
