@@ -6,7 +6,12 @@
 <title>Poké Takip</title>
 <meta name="description" content="Türkiye'deki Pokémon TCG mağazalarının fiyat ve stoklarını tek sayfada karşılaştırın.">
 <meta name="theme-color" content="#14213d">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2314213d'/%3E%3Crect x='8' y='6' width='12' height='17' rx='2' fill='%23fff' opacity='.5'/%3E%3Crect x='12' y='9' width='12' height='17' rx='2' fill='%23fcbf30'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:title" content="Poké Takip">
+<meta property="og:description" content="Türkiye'deki Pokémon TCG mağazalarının fiyat ve stokları tek sayfada.">
+<meta property="og:image" content="https://drpmr93.github.io/poketakip/paylasim.png">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 :root{--bg:#f3f4f7;--card:#fff;--fg:#14213d;--mut:#5d6780;--line:#dde1ea;--ink:#14213d;--sun:#fcbf30;--ok:#0b7a4b;--okbg:#e0f5ea;--no:#9b2c3f;--nobg:#fae7ea;--sel:#14213d;--selfg:#fff;--link:#1f4fbf}
 @media(prefers-color-scheme:dark){:root{--bg:#0d1322;--card:#161e33;--fg:#edf0f8;--mut:#9aa5c0;--line:#28324d;--ink:#0a0f1c;--ok:#6fe0ab;--okbg:#113527;--no:#ff9fb0;--nobg:#3c1a24;--sel:#fcbf30;--selfg:#14213d;--link:#9dbcff}}
@@ -18,7 +23,7 @@ a{color:inherit}button,input,select{font:inherit;color:inherit}
 header{background:var(--ink);color:#fff;padding:26px 0 22px;border-bottom:4px solid var(--sun)}
 header .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px}
 h1{margin:0;font-size:30px;letter-spacing:-.03em}h1 i{font-style:normal;color:var(--sun)}
-header p{margin:4px 0 0;color:#c4ccdf}
+.brand{display:flex;align-items:center;gap:12px}.brand img{flex:none}header p{margin:4px 0 0;color:#c4ccdf}
 .stats{display:flex;gap:26px;margin:0}.stats div{display:flex;flex-direction:column-reverse}
 .stats dd{margin:0;font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}.stats dt{color:#c4ccdf;font-size:13px}
 .tools{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0 10px;border-bottom:1px solid var(--line)}
@@ -66,7 +71,7 @@ footer{margin:36px 0 40px;color:var(--mut);font-size:13px;max-width:75ch}
 </head>
 <body>
 <header><div class="wrap">
-  <div><h1>Poké <i>Takip</i></h1><p>Türkiye'deki Pokémon TCG mağazaları tek sayfada</p></div>
+  <div class="brand"><img src="logo-mark.svg" alt="" width="64" height="64"><div><h1>Poké <i>Takip</i></h1><p>Türkiye'deki Pokémon TCG mağazaları tek sayfada</p></div></div>
   <dl class="stats"><div><dt>mağaza</dt><dd id="nShops">–</dd></div><div><dt>ürün</dt><dd id="nItems">–</dd></div><div><dt>stokta</dt><dd id="nStock">–</dd></div></dl>
 </div></header>
 <main class="wrap">
