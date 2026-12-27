@@ -1,0 +1,2 @@
+# poketakip
+pokemon takip sayfası
