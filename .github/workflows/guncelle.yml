@@ -7,6 +7,7 @@ on:
     paths: ["*.py", "shops.json"]
 permissions:
   contents: write
+  pages: write
 concurrency: guncelle
 jobs:
   tara:
@@ -30,3 +31,7 @@ jobs:
           git add docs/data.json
           [ -f adaylar.md ] && git add adaylar.md
           git diff --cached --quiet || (git commit -m "Veri guncellemesi" && git pull --rebase && git push)
+      - name: Siteyi yeniden yayinla
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds"
