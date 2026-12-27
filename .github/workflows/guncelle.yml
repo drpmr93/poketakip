@@ -15,6 +15,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - run: python test_crawl.py
       - run: python crawl.py
       - name: Yeni magaza ara (gunde bir)
         continue-on-error: true
@@ -26,4 +27,4 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           git add docs/data.json
           [ -f adaylar.md ] && git add adaylar.md
-          git diff --cached --quiet || (git commit -m "Veri guncellemesi" && git push)
+          git diff --cached --quiet || (git commit -m "Veri guncellemesi" && git pull --rebase && git push)

@@ -1,15 +1,15 @@
 [
-  {"name": "PokeTyphoons", "url": "https://poketyphoons.com"},
+  {"name": "PokeTyphoons", "url": "https://poketyphoons.com", "sitemap": "/products/", "only_pokemon": true},
   {"name": "Gorilla Cards", "url": "https://www.gorilla.cards"},
-  {"name": "Card House", "url": "https://cardhouse.com.tr"},
-  {"name": "Hobby Box", "url": "https://www.hobbybox.com.tr"},
-  {"name": "Mega Collectable", "url": "https://www.megacollectable.com"},
+  {"name": "Card House", "url": "https://cardhouse.com.tr", "seeds": ["https://cardhouse.com.tr/kapali-kutular?page={page}"], "only_pokemon": true, "max": 450},
+  {"name": "Hobby Box", "url": "https://www.hobbybox.com.tr", "seeds": ["https://www.hobbybox.com.tr/tr/kategori/pokemon"], "link": "/tr/urunler/[^/]+$", "only_pokemon": true},
+  {"name": "Mega Collectable", "url": "https://www.megacollectable.com", "seeds": ["https://www.megacollectable.com/sealed-products?sayfa={page}"], "delay": 4, "max": 400},
   {"name": "Cards Heaven", "url": "https://cardsheaven.com"},
   {"name": "TheCardFather", "url": "https://thecardfather.com.tr"},
-  {"name": "VAULTR TCG", "url": "https://vaultrtcg.com"},
+  {"name": "VAULTR TCG", "url": "https://vaultrtcg.com", "sitemap": "pokemon"},
   {"name": "Slab and Pack", "url": "https://slabandpack.com"},
-  {"name": "Kartolog", "url": "https://kartolog.com"},
+  {"name": "Kartolog", "url": "https://kartolog.com", "sitemap": "^(?!.*/kart/).*(pokemon|booster|elite|box|paket|kutu|urun)"},
   {"name": "House of Collectibles", "url": "https://houseofcollectibles.com.tr"},
-  {"name": "PHD Collectibles", "url": "https://www.phdcollectibles.com"},
+  {"name": "PHD Collectibles", "url": "https://www.phdcollectibles.com", "seeds": ["https://www.phdcollectibles.com/kategori/pokemon-box-booster"]},
   {"name": "Gorilla Custom Cards", "url": "https://www.gorillacustomcards.com"}
 ]

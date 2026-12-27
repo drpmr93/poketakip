@@ -1,0 +1,69 @@
+import json, unittest, urllib.error
+from unittest import mock
+import crawl
+from classify import enrich
+
+def ld(name, price, avail="InStock", **k):
+    return ('<title>%s | X</title><script type="application/ld+json">%s</script>' % (name, json.dumps(
+        {"@graph": [{"@type": "ItemList", "x": [{"@type": "Product", "name": "Yan ürün", "offers": {"price": 1}}]},
+                    {"@type": "Product", "name": name, "offers": {"price": price, "priceCurrency": "TRY",
+                     "availability": "https://schema.org/" + avail}, **k}]})))
+
+SITE = {
+ "https://a.test/robots.txt": "User-agent: *\nDisallow: /gizli",
+ "https://a.test/k?p=1": '<a href="/menu">m</a><a href="/u1">x</a><a href="/u2?r=1">x</a>',
+ "https://a.test/k?p=2": '<a href="/menu">m</a><a href="/u3">x</a><a href="/gizli">x</a>',
+ "https://a.test/k?p=3": '<a href="/menu">m</a><a href="/u4">x</a>',
+ "https://a.test/k?p=4": '<a href="/menu">m</a><a href="/u4">x</a>',
+ "https://a.test/u1": ld("Pokémon Delta Reign Booster Box", "1.234,50"),
+ "https://a.test/u2": ld("Pokemon 151 Booster Bundle", 99.9, "OutOfStock"),
+ "https://a.test/u3": ld("One Piece OP-01 Booster Box", 5),
+ "https://a.test/u4": ld("Pokemon Delta Reign ETB", "2500.00", "PreOrder", image=["/r.jpg"]),
+}
+
+def fake(url):
+    if "b.test" in url:
+        raise urllib.error.HTTPError(url, 403, "x", {}, None)
+    if url not in SITE:
+        raise urllib.error.HTTPError(url, 404, "x", {}, None)
+    return SITE[url]
+
+@mock.patch("crawl.time.sleep", lambda s: None)
+@mock.patch("crawl._raw", fake)
+class T(unittest.TestCase):
+    SHOP = {"name": "A", "url": "https://a.test", "seeds": ["https://a.test/k?p={page}"]}
+    def test_listing(self):
+        m, ps, st, _ = crawl.crawl_shop(self.SHOP)
+        d = {p["url"][-2:]: p for p in ps}
+        self.assertEqual(sorted(d), ["u1", "u2", "u4"])
+        self.assertEqual((d["u1"]["price"], d["u1"]["stock"]), (1234.5, True))
+        self.assertIs(d["u2"]["stock"], False)
+        self.assertTrue(d["u4"]["preorder"]); self.assertEqual(d["u4"]["image"], "https://a.test/r.jpg")
+    def test_blocked(self):
+        self.assertEqual(crawl.crawl_shop({"name": "B", "url": "https://b.test"})[2], "blocked")
+    def test_price_change(self):
+        res = crawl.crawl_shop(self.SHOP)
+        prev = {"status": "ok", "products": [{"url": "https://a.test/u1", "price": 2000}], "updated": crawl.now()}
+        u = {p["url"][-2:]: p for p in crawl.merge(self.SHOP, prev, res, crawl.now())["products"]}
+        self.assertEqual(u["u1"]["was"], 2000); self.assertTrue(u["u2"]["first"])
+
+class C(unittest.TestCase):
+    def check(self, name, typ, grp):
+        p = enrich({"name": name}); self.assertEqual((p["type"], p["group"]), (typ, grp), name)
+    def test_names(self):
+        E, J = " · İngilizce", " · Japonca"
+        self.check("Pokémon TCG: Mega Evolution Chaos Rising Booster Box", "Booster Box", "Chaos Rising Booster Box" + E)
+        self.check("Pokemon TCG: Delta Reign Booster Box (36 Paket)", "Booster Box", "Delta Reign Booster Box" + E)
+        self.check("Inferno X Booster Box (Japanese)", "Booster Box", "Inferno X Booster Box" + J)
+        self.check("Pokémon TCG: Pitch Black HALF Booster Box", "Booster Box", None)
+        self.check("White Flare Pokemon Center Elite Trainer Box (Exclusive)", "Elite Trainer Box", "White Flare Elite Trainer Box (Pokémon Center)" + E)
+        self.check("Pokemon TCG Black Bolt & White Flare Mini Tin (Rastgele)", "Tin", None)
+        self.check("Gem Pack Vol.2 Booster Pack (Chinese)", "Booster Pack", "Gem Pack Vol. 2 Booster Pack · Çince")
+        self.check("Mewtwo ex 128/103 - Special Art Rare (Japanese)", "Tekli kart", None)
+        self.check("Charizard #4 - Base Set 2 - PSA 6", "Graded", None)
+        self.check("Vivid Voltage JP Booster Box Acrylic Case", "Aksesuar", None)
+    def test_number(self):
+        self.assertEqual([crawl.number(x) for x in ("1.999,90 TL", "1,999.90", "11990.9", 5, "", None)], [1999.9, 1999.9, 11990.9, 5, None, None])
+
+if __name__ == "__main__":
+    unittest.main()
