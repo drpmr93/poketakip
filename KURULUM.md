@@ -11,3 +11,6 @@ Okunamayan mağazalar zorlanmaz ve sitede gösterilmez; her taramada yeniden den
 ## Otomatik denetim (hazır, kapalı)
 `denetim/denetle.py` canlı siteyi kontrol eder: site açılıyor mu, veriler güncel mi, mağaza kayboldu mu, ürün sayısı ani düştü mü, bağlantılar çalışıyor mu.
 Sorun bulursa depoda bir "issue" açar, düzelince kapatır. Açmak için `.github/workflows/denetim.yml` içindeki `schedule` satırlarının `#` işaretini kaldırın. Alan adı değişince `denetim/ayar.json` içindeki `site` adresini güncelleyin.
+
+## Halka açılırken
+`docs/index.html` içindeki `noindex` satırını kaldırın; aksi halde site arama motorlarında listelenmez.
