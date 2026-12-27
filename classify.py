@@ -57,7 +57,7 @@ def kind(n):
         return "Tin"
     if re.search(r"booster|\bpaket|\bpack\b", n):
         return "Booster Pack"
-    if re.search(r"#\s?\w*\d+|\b[a-z]{0,3}\d{1,4}\s?/\s?[a-z]{0,3}\d{1,4}\b| - \d{1,3} - |\b(art|illustration|secret|double|ultra) rare\b|\bpromo\b|\bsvp?-?p?\b.*\d{3}", n):
+    if re.search(r"#\s?\w*\d+|\b[a-z]{0,3}\d{1,4}\s?/\s?[a-z]{0,3}\d{1,4}\b| - \d{1,3} - |\b(art|illustration|secret|double|ultra) rare\b|\bpromos?\b|cosmos holo|prerelease| - s[mv]\w*\d+|\bsvp?-?p?\b.*\d{3}", n):
         return "Tekli kart"
     return "Koleksiyon kutusu" if re.search(r"box|collection|koleksiyon|\bset\b|deck|kutu|premium|chest|calendar", n) else "Diğer"
 
@@ -82,10 +82,10 @@ def group(n, typ, lang):
         return None
     name = found[0]
     if name == "gem pack":
-        v = re.search(r"vol(\d+)", t)
+        v = re.search(r"vol(\d+)|gem pack v?(\d+)", t)
         if not v:
             return None
-        name += f" vol. {v[1]}"
+        name += f" vol. {v[1] or v[2]}"
     if name == "mega evolution" and typ == "Elite Trainer Box":
         v = re.search(r"lucario|gardevoir", t)
         if not v:

@@ -75,7 +75,7 @@ class Client:
 
 def number(v):
     if isinstance(v, (int, float)):
-        return round(float(v), 2) or None
+        return round(float(v), 2) if v >= 5 else None
     s = re.sub(r"[^\d.,]", "", str(v or ""))
     if "," in s and s.rfind(",") > s.rfind("."):
         s = s.replace(".", "").replace(",", ".")
@@ -84,7 +84,8 @@ def number(v):
         if s.count(".") > 1:
             s = s.replace(".", "")
     try:
-        return round(float(s), 2) or None
+        n = round(float(s), 2)
+        return n if n >= 5 else None  # 0 ve 0,99 gibi yer tutucu fiyatlar
     except ValueError:
         return None
 
@@ -173,6 +174,8 @@ def parse_product(page, url):
     head = f"{title} {meta(page, 'og:title') or ''}".lower()
     prods = [p for p in jsonld(page) if p.get("name") and offers_of(p)]
     prods.sort(key=lambda p: html.unescape(str(p["name"])).lower().strip() not in head)  # sayfanın asıl ürünü önce
+    if len(prods) > 1 and html.unescape(str(prods[0]["name"])).lower().strip() not in head:
+        return None, ""  # ürün değil, liste sayfası
     if prods:
         p = prods[0]
         offers = [o for o in offers_of(p) if o.get("priceCurrency", "TRY") in ("TRY", "TL")]
@@ -247,8 +250,12 @@ def from_listing(c, seeds, link):
 def pages(c, shop, old):
     urls = from_listing(c, shop["seeds"], shop.get("link")) if shop.get("seeds") else from_sitemap(c, shop.get("sitemap", "pokemon"))
     if not urls:
+        c.info = {"candidates": 0}
         return []
     prev = {p["url"]: p for p in old}
+    week = (datetime.now(timezone.utc) - timedelta(days=7)).isoformat()
+    skip = {u: t for u, t in c.skip.items() if t > week}  # Pokémon ürünü olmadığı bilinen sayfalar
+    urls = [u for u in urls if u not in skip]
     # önce hiç görülmeyenler, sonra en uzun süredir bakılmayanlar
     order = sorted(urls, key=lambda u: prev[u].get("checked") or "" if u in prev else "")
     out, fails = {}, 0
@@ -272,6 +279,9 @@ def pages(c, shop, old):
             out[url] = {**p, "checked": now()}
         else:
             prev.pop(url, None)
+            skip[url] = now()
+    c.skip = skip
+    c.info = {"candidates": len(urls), "complete": all(u in out or u in prev or u in skip for u in urls)}
     if not out and fails:
         raise RuntimeError("ürün sayfaları okunamadı")
     limit = (datetime.now(timezone.utc) - timedelta(days=KEEP_DAYS)).isoformat()
@@ -285,9 +295,11 @@ def now():
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
-def crawl_shop(shop, old=()):
+def crawl_shop(shop, old=(), skip=None, info=None):
+    info = {} if info is None else info
     try:
         c = Client(shop)
+        c.skip, c.info = dict(skip or {}), {}
     except Blocked as e:
         return None, [], "blocked", str(e)
     except Exception as e:
@@ -297,6 +309,7 @@ def crawl_shop(shop, old=()):
     for name, method in ([] if custom else [("shopify", shopify), ("woocommerce", woocommerce)]) + [("pages", None)]:
         try:
             found = method(c) if method else pages(c, shop, old)
+            info.update(c.info, skip=c.skip)
             if found:
                 return name, found, None, None
             errors.append(f"{name}: ürün yok")
@@ -309,7 +322,7 @@ def crawl_shop(shop, old=()):
     return None, [], "error", "; ".join(errors)
 
 
-def merge(shop, prev, res, stamp):
+def merge(shop, prev, res, stamp, info=None):
     method, products, status, detail = res
     before = {p["url"]: p for p in prev.get("products", [])}
     if status:
@@ -322,7 +335,7 @@ def merge(shop, prev, res, stamp):
         b = before.get(p["url"])
         p.setdefault("checked", updated)
         if b is None:
-            p["first"] = stamp if before and "status" in prev else None
+            p["first"] = stamp if before and prev.get("complete") else None
         elif b is not p:
             p["first"] = b.get("first")
             if b.get("price") and p["price"] and b["price"] != p["price"]:
@@ -330,7 +343,8 @@ def merge(shop, prev, res, stamp):
             elif b.get("was"):
                 p["was"], p["changed"] = b["was"], b.get("changed")
         enrich(p)
-    return {"name": shop["name"], "url": shop["url"], "method": method, "updated": updated,
+    info = {"complete": not status, "skip": prev.get("skip", {}), **(info or {})}
+    return {**info, "name": shop["name"], "url": shop["url"], "method": method, "updated": updated,
             "status": status or "ok", "detail": detail, "products": products}
 
 
@@ -340,8 +354,10 @@ def main():
     old = {s["url"]: s for s in json.loads(path.read_text("utf-8"))["shops"]} if path.exists() else {}
     stamp = now()
     with ThreadPoolExecutor(len(shops)) as ex:  # her mağazaya tek kanaldan, mağazalar birbirine paralel
-        results = list(ex.map(lambda s: crawl_shop(s, old.get(s["url"], {}).get("products", [])), shops))
-    data = [merge(s, old.get(s["url"], {}), r, stamp) for s, r in zip(shops, results)]
+        infos = [{} for _ in shops]
+        results = list(ex.map(lambda s, i: crawl_shop(s, old.get(s["url"], {}).get("products", []),
+                                                      old.get(s["url"], {}).get("skip"), i), shops, infos))
+    data = [merge(s, old.get(s["url"], {}), r, stamp, i) for s, r, i in zip(shops, results, infos)]
     for s in data:
         p = s["products"]
         print(f"{s['name']:24}{s['status']:9}{s['method'] or '-':12}{len(p):5} ürün {sum(x['stock'] is True for x in p):5} stokta "

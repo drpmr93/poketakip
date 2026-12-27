@@ -39,11 +39,15 @@ class T(unittest.TestCase):
         self.assertEqual((d["u1"]["price"], d["u1"]["stock"]), (1234.5, True))
         self.assertIs(d["u2"]["stock"], False)
         self.assertTrue(d["u4"]["preorder"]); self.assertEqual(d["u4"]["image"], "https://a.test/r.jpg")
+    def test_category_page(self):
+        page = ld("Pokemon A", 50).replace("<title>Pokemon A | X", "<title>Booster Box | X")
+        page += ld("Pokemon B", 60).split("</title>")[1]
+        self.assertIsNone(crawl.parse_product(page, "https://a.test/k")[0])
     def test_blocked(self):
         self.assertEqual(crawl.crawl_shop({"name": "B", "url": "https://b.test"})[2], "blocked")
     def test_price_change(self):
         res = crawl.crawl_shop(self.SHOP)
-        prev = {"status": "ok", "products": [{"url": "https://a.test/u1", "price": 2000}], "updated": crawl.now()}
+        prev = {"complete": True, "products": [{"url": "https://a.test/u1", "price": 2000}], "updated": crawl.now()}
         u = {p["url"][-2:]: p for p in crawl.merge(self.SHOP, prev, res, crawl.now())["products"]}
         self.assertEqual(u["u1"]["was"], 2000); self.assertTrue(u["u2"]["first"])
 
@@ -63,7 +67,7 @@ class C(unittest.TestCase):
         self.check("Charizard #4 - Base Set 2 - PSA 6", "Graded", None)
         self.check("Vivid Voltage JP Booster Box Acrylic Case", "Aksesuar", None)
     def test_number(self):
-        self.assertEqual([crawl.number(x) for x in ("1.999,90 TL", "1,999.90", "11990.9", 5, "", None)], [1999.9, 1999.9, 11990.9, 5, None, None])
+        self.assertEqual([crawl.number(x) for x in ("1.999,90 TL", "1,999.90", "11990.9", 5, "", 0.99)], [1999.9, 1999.9, 11990.9, 5, None, None])
 
 if __name__ == "__main__":
     unittest.main()
