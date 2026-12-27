@@ -1,0 +1,41 @@
+name: Denetim
+# KAPALI: otomatik denetimi acmak icin asagidaki iki satirin basindaki # isaretini kaldirin.
+# Saatler UTC; Turkiye saatiyle 08:47, 14:47 ve 20:47.
+on:
+  workflow_dispatch:
+#  schedule:
+#    - cron: "47 5,11,17 * * *"
+permissions:
+  contents: read
+  issues: write
+concurrency: denetim
+jobs:
+  denetle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 60
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python denetim/test_denetle.py
+      - name: Siteyi denetle
+        id: denetim
+        continue-on-error: true
+        run: python denetim/denetle.py
+      - name: Sonucu bildir
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SONUC: ${{ steps.denetim.outcome }}
+        run: |
+          no=$(gh issue list --state open --search "in:title Site denetimi: sorun var" --json number --jq '.[0].number // empty')
+          if [ "$SONUC" = success ]; then
+            if [ -n "$no" ]; then gh issue close "$no" --comment "Sorun duzeldi."; fi
+            exit 0
+          fi
+          [ -f rapor.md ] || echo "Denetim programi calisamadi." > rapor.md
+          if [ -n "$no" ]; then gh issue edit "$no" --body-file rapor.md
+          else gh issue create --title "Site denetimi: sorun var" --body-file rapor.md --assignee "${{ github.repository_owner }}"; fi
+          exit 1

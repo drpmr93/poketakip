@@ -7,3 +7,7 @@
 - `docs/index.html`: site.
 
 Okunamayan mağazalar zorlanmaz ve sitede gösterilmez; her taramada yeniden denenir, okunabilince kendiliğinden geri gelir.
+
+## Otomatik denetim (hazır, kapalı)
+`denetim/denetle.py` canlı siteyi kontrol eder: site açılıyor mu, veriler güncel mi, mağaza kayboldu mu, ürün sayısı ani düştü mü, bağlantılar çalışıyor mu.
+Sorun bulursa depoda bir "issue" açar, düzelince kapatır. Açmak için `.github/workflows/denetim.yml` içindeki `schedule` satırlarının `#` işaretini kaldırın. Alan adı değişince `denetim/ayar.json` içindeki `site` adresini güncelleyin.
