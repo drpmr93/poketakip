@@ -59,6 +59,8 @@ def kind(n):
         return "Booster Pack"
     if re.search(r"#\s?\w*\d+|\b[a-z]{0,3}\d{1,4}\s?/\s?[a-z]{0,3}\d{1,4}\b| - \d{1,3} - |\b(art|illustration|secret|double|ultra) rare\b|\bpromos?\b|cosmos holo|prerelease| - s[mv]\w*\d+|\bsvp?-?p?\b.*\d{3}", n):
         return "Tekli kart"
+    if re.search(r"\([^)]*\d+\w?\)$", n) or re.search(rf"^[^:]+ - ({'|'.join(SETS)})$", n):
+        return "Tekli kart"
     return "Koleksiyon kutusu" if re.search(r"box|collection|koleksiyon|\bset\b|deck|kutu|premium|chest|calendar", n) else "Diğer"
 
 

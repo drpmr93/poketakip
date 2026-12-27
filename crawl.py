@@ -276,6 +276,8 @@ def pages(c, shop, old):
             print("   atlandı:", url, repr(e)[:120], file=sys.stderr)
             continue
         if p and (KEY.search(text) or shop.get("only_pokemon")) and not OTHER.search(p["name"]):
+            if shop.get("stock_unverified"):
+                p["stock"] = None
             out[url] = {**p, "checked": now()}
         else:
             prev.pop(url, None)
@@ -319,7 +321,8 @@ def crawl_shop(shop, old=(), skip=None, info=None):
             errors.append(f"{name}: HTTP {e.code}")
         except Exception as e:
             errors.append(f"{name}: {e}")
-    return None, [], "error", "; ".join(errors)
+    status = "empty" if all(e.endswith("ürün yok") for e in errors) else "error"
+    return None, [], status, "; ".join(errors)
 
 
 def merge(shop, prev, res, stamp, info=None):
