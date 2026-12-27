@@ -6,4 +6,4 @@
 - `discover.py`: `BRAVE_API_KEY` tanımlıysa günde bir yeni mağaza arar, adayları `adaylar.md` dosyasına yazar.
 - `docs/index.html`: site.
 
-Erişimi reddeden mağazalar zorlanmaz, sitede yalnızca bağlantıları gösterilir.
+Okunamayan mağazalar zorlanmaz ve sitede gösterilmez; her taramada yeniden denenir, okunabilince kendiliğinden geri gelir.

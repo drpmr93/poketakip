@@ -163,14 +163,14 @@ $('more').onclick = () => { limit += 48; draw(); };
 for (const id of ['q', 'lang', 'shop', 'sort', 'stock', 'drop']) $(id).addEventListener('input', reset);
 
 fetch('data.json', {cache: 'no-cache'}).then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => {
-  for (const s of d.shops) {
-    const n = s.products.length;
-    if (n) { const o = el('option', '', s.name); $('shop').append(o); }
-    const note = s.status === 'ok' ? n + ' ürün · ' + ago(s.updated) : n ? n + ' ürün · son veri ' + ago(s.updated) : s.status === 'empty' ? 'Şu an Pokémon ürünü bulunamadı' : s.status === 'blocked' ? 'Otomatik erişime izin vermedi, siteyi ziyaret edin' : 'Şu an okunamıyor, siteyi ziyaret edin';
-    $('shops').append(el('li', '', link(el('a', '', s.name, el('span', 'sm', note)), s.url)));
+  // Son taramada okunamayan mağazalar gösterilmez; yeniden okunabildiklerinde kendiliğinden geri gelirler.
+  const live = d.shops.filter(s => s.status === 'ok' && s.products.length);
+  for (const s of live) {
+    $('shop').append(el('option', '', s.name));
+    $('shops').append(el('li', '', link(el('a', '', s.name, el('span', 'sm', s.products.length.toLocaleString('tr-TR') + ' ürün · ' + ago(s.updated))), s.url)));
     for (const p of s.products) items.push({...p, shop: s.name, hay: norm([p.name, p.type, p.lang, s.name, p.type === 'Elite Trainer Box' ? 'etb' : ''].join(' '))});
   }
-  $('nShops').textContent = d.shops.filter(s => s.products.length).length;
+  $('nShops').textContent = live.length;
   $('nItems').textContent = items.length.toLocaleString('tr-TR');
   $('nStock').textContent = items.filter(p => p.stock === true).length.toLocaleString('tr-TR');
   $('foot').prepend('Son tarama: ' + ago(d.generated) + '. ');
