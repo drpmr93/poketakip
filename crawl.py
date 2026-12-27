@@ -347,6 +347,7 @@ def merge(shop, prev, res, stamp, info=None):
                 p["was"], p["changed"] = b["was"], b.get("changed")
         enrich(p)
     info = {"complete": not status, "skip": prev.get("skip", {}), **(info or {})}
+    products = [p for p in products if not OTHER.search(p["name"])]
     return {**info, "name": shop["name"], "url": shop["url"], "method": method, "updated": updated,
             "status": status or "ok", "detail": detail, "products": products}
 

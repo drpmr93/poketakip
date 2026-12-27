@@ -14,9 +14,9 @@ ancient roar|raging surf|ruler of the black flame|snow hazard|clay burst|triplet
 paradigm trigger|gem pack|terastal gathering|blade awakening|chasing glory|brilliant illusions|151"""
 SETS = [s for line in SETS.splitlines() for s in line.split("|")]
 ALIASES = {"prismatic evolution ": "prismatic evolutions ", "battle partner ": "battle partners ",
-           "abyys": "abyss eye", "abyss eye eye": "abyss eye", "terastal fest ": "terastal festival "}
+           "30th anniversary celebrations": "30th celebration", "abyys": "abyss eye", "abyss eye eye": "abyss eye", "terastal fest ": "terastal festival "}
 OTHER = re.compile(r"one piece|riftbound|magic the|magic:|\bmtg\b|yu-?gi-?oh|lorcana|topps|panini|gundam|digimon"
-                   r"|dragon ball|naruto|star wars|union arena|weiss|flesh and blood|formula 1|\buefa\b|\bnba\b", re.I)
+                   r"|dragon ball|naruto|star wars|union arena|weiss|flesh and blood|formula 1|\buefa\b|\bnba\b|nintendo switch|kulakl[ıi]k", re.I)
 
 
 def norm(s):
@@ -33,7 +33,9 @@ CN_ONLY = re.compile(r"gem pack|terastal gathering|blade awakening|chasing glory
 
 def language(n):
     for lang, rx in (("Japonca", r"japon|japan|\bjpn?\b"), ("Korece", r"korean|korece|\bkr\b|\bkor\b"),
-                     ("Çince", r"chinese|\bcince\b|\bcn\b|\bchn\b")):
+                     ("Çince", r"chinese|\bcince\b|\bcn\b|\bchn\b"), ("İtalyanca", r"italyan|italian"),
+                     ("Almanca", r"almanca|german\b"), ("Fransızca", r"fransizca|french"),
+                     ("İspanyolca", r"ispanyol|spanish")):
         if re.search(rx, n):
             return lang
     return "Çince" if CN_ONLY.search(n) else "Japonca" if JP_ONLY.search(n) else "İngilizce"
@@ -42,7 +44,7 @@ def language(n):
 def kind(n):
     if re.search(r"\b(psa|bgs|cgc|ace|tag) ?\d+|graded", n):
         return "Graded"
-    if re.search(r"acrylic|akrilik|toploader|top loader|playmat|oyun mati|\bkilif|card sleeves?\b|deck box|\bfunko|figur\b|"
+    if re.search(r"\bbinder\b.*(cepli|kapasite|pro-binder)|\bpro[- ]binder|deckbox|kart koruyucu|\b(apex|etb|deck) sleeves\b|acrylic|akrilik|toploader|top loader|playmat|oyun mati|\bkilif|card sleeves?\b|deck box|\bfunko|figur\b|"
                  r"peluş|pelus|plush|magnet|anahtarlik|card binder|\balbum|portfolio(?!.*booster)", n):
         return "Aksesuar"
     if re.search(r"elite trainer|\betb\b", n):
@@ -57,6 +59,10 @@ def kind(n):
         return "Tin"
     if re.search(r"booster|\bpaket|\bpack\b", n):
         return "Booster Pack"
+    if re.search(r"\(series \d\)|\bdisplay$", n):
+        return "Koleksiyon kutusu"
+    if re.search(r"\{cond:|\^\d+|\d+//\d+|\d/[a-z]+-p\b|\b(sm|swsh|xy|svp?)-? ?\d{2,3}\b|^(?!.*(paket|adet|seri)).{3,30} \d{2,3}( promo)?( \(\w+\))?$", n):
+        return "Tekli kart"
     if re.search(r"#\s?\w*\d+|\b[a-z]{0,3}\d{1,4}\s?/\s?[a-z]{0,3}\d{1,4}\b| - \d{1,3} - |\b(art|illustration|secret|double|ultra) rare\b|\bpromos?\b|cosmos holo|prerelease| - s[mv]\w*\d+|\bsvp?-?p?\b.*\d{3}", n):
         return "Tekli kart"
     if re.search(r"\([^)]*\d+\w?\)$", n) or re.search(rf"^[^:]+ - ({'|'.join(SETS)})$", n):
@@ -68,11 +74,11 @@ def group(n, typ, lang):
     """Yalnızca güvenle eşleşebilen standart ürünler için anahtar döndürür."""
     if typ not in ("Booster Box", "Elite Trainer Box", "Booster Bundle", "Booster Pack"):
         return None
-    if re.search(r"half|yarim|\bcase\b|sepeti|mystery|art set|\+|\bve\b.*etb|\b[2-9]'?l[iu]\b|\bx ?\d+\b|\b\d+ ?x\b|jumbo|"
+    if re.search(r"\bpin\b|costco|\b[2-9][- ]?pack\b|half|yarim|\bcase\b|sepeti|mystery|art set|\+|\bve\b.*etb|\b[2-9]'?l[iu]\b|\bx ?\d+\b|\b\d+ ?x\b|jumbo|"
                  r"deluxe|(bundle|pack|blister|etb).*\bdisplay\b|coin set|badge|\d+'?l[iu] paket|loose|hasarli|damaged", n):
         return None
     n = re.sub(r"vol\.? ?(\d+)", r"vol\1.", n)
-    if typ == "Booster Pack" and re.search(r"sleeved|\b([2-9]|[1-9]\d) (booster )?(pack|paket)|premium|collection|box", n):
+    if typ == "Booster Pack" and re.search(r"sleeved|\b([2-9]|[1-9]\d) (booster )?(pack|paket)|premium|collection|box|\d'?l[iu]\b", n):
         return None
     t = n + " "
     for a, b in ALIASES.items():

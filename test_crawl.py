@@ -54,6 +54,13 @@ class T(unittest.TestCase):
 class C(unittest.TestCase):
     def check(self, name, typ, grp):
         p = enrich({"name": name}); self.assertEqual((p["type"], p["group"]), (typ, grp), name)
+    def test_new_shops(self):
+        self.check("Chaos Rising Elite Trainer Box (İTALYANCA)", "Elite Trainer Box", "Chaos Rising Elite Trainer Box · İtalyanca")
+        self.check("Mega Evolution Collector Pin 3-Pack : Charizard Y", "Booster Pack", None)
+        self.check("Pokémon Go ETB Sleeves", "Aksesuar", None)
+        self.check("Chinese Gem Pack Vol5 Booster Box - 18Pack", "Booster Box", "Gem Pack Vol. 5 Booster Box · Çince")
+        self.check("30th Anniversary Celebrations Elite Trainer Box", "Elite Trainer Box", "30th Celebration Elite Trainer Box · İngilizce")
+        self.check("Pikachu V - SWSH285", "Tekli kart", None)
     def test_names(self):
         E, J = " · İngilizce", " · Japonca"
         self.check("Pokémon TCG: Mega Evolution Chaos Rising Booster Box", "Booster Box", "Chaos Rising Booster Box" + E)
