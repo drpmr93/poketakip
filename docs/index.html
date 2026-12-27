@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="tr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Poké Takip</title>
+<style>
+  :root{--bg:#f4f5fb;--card:#fff;--fg:#171a2b;--mut:#666b85;--line:#e2e4f0;--acc:#4f46e5;--ok:#0f7b4f;--okbg:#e3f6ed;--no:#a3304a;--nobg:#fbe8ec}
+  @media(prefers-color-scheme:dark){:root{--bg:#0f1120;--card:#191c30;--fg:#eef0fb;--mut:#9ca1c0;--line:#2b2f4a;--acc:#9d97ff;--ok:#6ee7b0;--okbg:#123526;--no:#ff9db0;--nobg:#3d1b26}}
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.45 system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--fg)}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+  header{background:linear-gradient(120deg,#312e81,#6d28d9 55%,#c026d3);color:#fff;padding:28px 0 52px}
+  h1{margin:0;font-size:32px;letter-spacing:-.02em}header p{margin:4px 0 0;opacity:.85}
+  .stats{display:flex;gap:24px;margin-top:16px}.stats b{display:block;font-size:22px}.stats span{opacity:.8;font-size:13px}
+  .panel{margin-top:-30px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 10px 30px #0000001a}
+  .bar{display:flex;gap:8px;flex-wrap:wrap}
+  input[type=search],select{padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);font:inherit}
+  input[type=search]{flex:2;min-width:220px}select{flex:1;min-width:150px}
+  .chips{display:flex;gap:6px;overflow-x:auto;margin-top:10px;padding-bottom:2px}
+  button{white-space:nowrap;border:1px solid var(--line);background:transparent;color:var(--fg);border-radius:99px;padding:6px 13px;font:inherit;cursor:pointer}
+  button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--card)}
+  label{display:inline-flex;align-items:center;gap:6px;margin-top:10px;color:var(--mut)}
+  #count{margin:18px 0 10px;color:var(--mut)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+  .item{display:flex;flex-direction:column;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;text-decoration:none;color:inherit;transition:transform .15s,border-color .15s}
+  a.item:hover{transform:translateY(-3px);border-color:var(--acc)}
+  .top{display:flex;justify-content:space-between;gap:6px;font-size:12px}
+  .tag{padding:2px 9px;border-radius:99px;border:1px solid var(--line);color:var(--mut)}
+  .in{background:var(--okbg);color:var(--ok);border:0}.out{background:var(--nobg);color:var(--no);border:0}
+  .pic{height:180px;border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:center;color:#9a9db5;font-size:13px;overflow:hidden}
+  .pic img{width:100%;height:100%;object-fit:contain}
+  .name{font-weight:600;flex:1;overflow-wrap:anywhere}
+  .price{font-size:22px;font-weight:700}.shop{color:var(--mut);font-size:13px}
+  #more{display:block;margin:16px auto}
+  @media(max-width:480px){select{flex-basis:100%}}
+  h2{font-size:18px;margin-top:32px}
+  #shops{display:flex;flex-wrap:wrap;gap:8px;padding:0 0 40px;list-style:none}
+  #shops li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+  #shops a{color:var(--acc);font-weight:600;text-decoration:none}#shops small{display:block;color:var(--mut)}
+</style>
+<header><div class="wrap">
+  <h1>Poké Takip</h1>
+  <p>Türkiye'deki Pokémon TCG mağazaları tek sayfada</p>
+  <div class="stats"><div><b id="nShops">–</b><span>mağaza</span></div><div><b id="nItems">–</b><span>ürün</span></div><div><b id="nStock">–</b><span>stokta</span></div></div>
+</div></header>
+<main class="wrap">
+  <div class="panel">
+    <div class="bar">
+      <input type="search" id="q" placeholder="Ürün ara (ör. prismatic)" aria-label="Ürün ara">
+      <select id="shop" aria-label="Mağaza"><option value="">Tüm mağazalar</option></select>
+      <select id="sort" aria-label="Sıralama"><option value="asc">Ucuzdan pahalıya</option><option value="desc">Pahalıdan ucuza</option></select>
+    </div>
+    <div class="chips" id="chips"></div>
+    <label><input type="checkbox" id="stock" checked> Yalnızca stokta olanlar</label>
+  </div>
+  <div id="count">Yükleniyor…</div>
+  <div class="grid" id="list"></div>
+  <button id="more" hidden>Daha fazla göster</button>
+  <h2>Takip edilen mağazalar</h2>
+  <ul id="shops"></ul>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
+const safe = url => /^https?:\/\//.test(url);
+const link = (node, url) => { if (safe(url)) node.href = url; node.target = '_blank'; node.rel = 'noopener'; return node; };
+const date = d => d ? new Date(d).toLocaleString('tr-TR', {dateStyle: 'medium', timeStyle: 'short'}) : 'hiç alınamadı';
+const norm = s => s.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i');
+const TYPES = [['Tümü', /./], ['Booster Box', /booster box|display/], ['Elite Trainer Box', /elite trainer|\betb\b/], ['Bundle', /bundle/],
+  ['Paket', /booster pack|blister|sleeved/], ['Koleksiyon & Tin', /collection|\btin\b|premium/], ['Tekli / Graded', /\b(psa|bgs|cgc)\b|\d+\/\d+/]];
+let items = [], type = 0, limit = 60;
+function draw() {
+  const words = norm($('q').value).split(/\s+/).filter(Boolean), dir = $('sort').value === 'asc' ? 1 : -1;
+  const found = items.filter(p => words.every(w => norm(p.name).includes(w)) && TYPES[type][1].test(norm(p.name))
+      && (!$('shop').value || p.shop === $('shop').value) && (!$('stock').checked || p.stock === true))
+    .sort((a, b) => (a.price == null) - (b.price == null) || (a.price - b.price) * dir);
+  $('count').textContent = found.length ? found.length + ' sonuç' : 'Sonuç yok. Filtreleri gevşetmeyi deneyin.';
+  $('more').hidden = found.length <= limit;
+  $('list').replaceChildren(...found.slice(0, limit).map(p => {
+    const card = link(el('a', '', 'item'), p.url), top = el('div', '', 'top');
+    top.append(el('span', p.shop, 'tag'), el('span', p.stock === true ? 'Stokta' : p.stock === false ? 'Tükendi' : 'Stok bilinmiyor',
+      'tag ' + (p.stock === true ? 'in' : p.stock === false ? 'out' : '')));
+    const pic = el('div', p.image && safe(p.image) ? '' : 'Görsel yok', 'pic');
+    if (p.image && safe(p.image)) {
+      const img = el('img'); img.alt = ''; img.loading = 'lazy'; img.referrerPolicy = 'no-referrer';
+      img.onerror = () => pic.replaceChildren('Görsel yok'); img.src = p.image; pic.append(img);
+    }
+    card.append(top, pic, el('div', p.name, 'name'),
+      el('div', p.price == null ? 'Fiyat sitede' : p.price.toLocaleString('tr-TR') + ' ₺', 'price'),
+      el('div', (p.old ? 'Güncel değil · son: ' : 'Kontrol: ') + date(p.updated), 'shop'));
+    return card;
+  }));
+}
+const reset = () => { limit = 60; draw(); };
+TYPES.forEach(([name], i) => {
+  const b = el('button', name); b.type = 'button'; b.setAttribute('aria-pressed', i === 0);
+  b.onclick = () => { type = i; [...$('chips').children].forEach((c, j) => c.setAttribute('aria-pressed', i === j)); reset(); };
+  $('chips').append(b);
+});
+$('more').onclick = () => { limit += 60; draw(); };
+for (const id of ['q', 'shop', 'sort', 'stock']) $(id).addEventListener('input', reset);
+fetch('data.json', {cache: 'no-store'}).then(r => r.json()).then(d => {
+  for (const s of d.shops) {
+    $('shop').append(el('option', s.name));
+    const li = el('li'), a = link(el('a', s.name), s.url);
+    li.append(a, el('small', s.error ? 'Otomatik takip edilemiyor' : s.products.length + ' ürün'));
+    $('shops').append(li);
+    items.push(...s.products.map(p => ({...p, shop: s.name, old: !!s.error, updated: s.updated})));
+  }
+  $('nShops').textContent = d.shops.length;
+  $('nItems').textContent = items.length;
+  $('nStock').textContent = items.filter(p => p.stock === true).length;
+  draw();
+}).catch(() => $('count').textContent = 'Veri henüz yok. İlk tarama tamamlanınca burada görünecek.');
+</script>
+</html>
