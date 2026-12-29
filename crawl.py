@@ -252,6 +252,11 @@ def pages(c, shop, old):
     if not urls:
         c.info = {"candidates": 0}
         return []
+    host = lambda u: urllib.parse.urlsplit(u).netloc.lower().removeprefix("www.")
+    away = {host(u) for u in urls} - {host(c.base)}
+    urls = [u for u in urls if host(u) == host(c.base)]
+    if away and not urls:  # mağaza adres değiştirmiş olabilir: doğrulanmadan başka siteye bağlantı verme
+        raise RuntimeError("ürünler başka adreste: " + ", ".join(sorted(away)[:3]))
     prev = {p["url"]: p for p in old}
     week = (datetime.now(timezone.utc) - timedelta(days=7)).isoformat()
     skip = {u: t for u, t in c.skip.items() if t > week}  # Pokémon ürünü olmadığı bilinen sayfalar
@@ -327,7 +332,8 @@ def crawl_shop(shop, old=(), skip=None, info=None):
 
 def merge(shop, prev, res, stamp, info=None):
     method, products, status, detail = res
-    before = {p["url"]: p for p in prev.get("products", [])}
+    path = lambda u: urllib.parse.urlsplit(u).path.rstrip("/")  # alan adı değişse de aynı ürünü tanı
+    before = {path(p["url"]): p for p in prev.get("products", [])}
     if status:
         products, updated = list(before.values()), prev.get("updated")
         if (updated or "") < (datetime.now(timezone.utc) - timedelta(days=KEEP_DAYS)).isoformat():
@@ -335,13 +341,13 @@ def merge(shop, prev, res, stamp, info=None):
     else:
         updated = stamp
     for p in products:
-        b = before.get(p["url"])
+        b = before.get(path(p["url"]))
         p.setdefault("checked", updated)
         if b is None:
             p["first"] = stamp if before and prev.get("complete") else None
         elif b is not p:
             p["first"] = b.get("first")
-            if b.get("price") and p["price"] and b["price"] != p["price"]:
+            if b.get("price") and p["price"] and abs(p["price"] / b["price"] - 1) >= 0.01:  # kur oynaması fiyat değişikliği değil
                 p["was"], p["changed"] = b["price"], stamp
             elif b.get("was"):
                 p["was"], p["changed"] = b["was"], b.get("changed")

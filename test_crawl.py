@@ -50,6 +50,15 @@ class T(unittest.TestCase):
         prev = {"complete": True, "products": [{"url": "https://a.test/u1", "price": 2000}], "updated": crawl.now()}
         u = {p["url"][-2:]: p for p in crawl.merge(self.SHOP, prev, res, crawl.now())["products"]}
         self.assertEqual(u["u1"]["was"], 2000); self.assertTrue(u["u2"]["first"])
+    def test_small_drift_and_moved_domain(self):
+        res = crawl.crawl_shop(self.SHOP)
+        prev = {"complete": True, "products": [{"url": "https://eski.test/u1", "price": 1234}], "updated": crawl.now()}
+        u = {p["url"][-2:]: p for p in crawl.merge(self.SHOP, prev, res, crawl.now())["products"]}
+        self.assertNotIn("was", u["u1"]); self.assertIsNone(u["u1"].get("first"))
+    def test_foreign_domain(self):
+        with mock.patch("crawl.from_sitemap", lambda c, p: ["https://baska.test/u1"]):
+            r = crawl.crawl_shop({"name": "A", "url": "https://a.test", "sitemap": "."})
+        self.assertEqual((r[1], r[2]), ([], "error")); self.assertIn("baska.test", r[3])
 
 class C(unittest.TestCase):
     def check(self, name, typ, grp):
