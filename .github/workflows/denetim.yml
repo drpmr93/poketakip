@@ -1,10 +1,18 @@
 name: Denetim
-# KAPALI: otomatik denetimi acmak icin asagidaki iki satirin basindaki # isaretini kaldirin.
-# Saatler UTC; Turkiye saatiyle 08:47, 14:47 ve 20:47.
+# ACIK: her taramadan sonra, ayrica taramalar durursa fark edilsin diye gunde uc kez.
+# Saatler UTC; Turkiye saatiyle 08:07, 14:07 ve 20:07.
 on:
   workflow_dispatch:
-#  schedule:
-#    - cron: "47 5,11,17 * * *"
+    inputs:
+      deneme:
+        description: "Sorun bildirimini dene"
+        type: boolean
+        default: false
+  workflow_run:
+    workflows: [Guncelle]
+    types: [completed]
+  schedule:
+    - cron: "7 5,11,17 * * *"
 permissions:
   contents: read
   issues: write
@@ -24,7 +32,9 @@ jobs:
       - name: Siteyi denetle
         id: denetim
         continue-on-error: true
-        run: python denetim/denetle.py
+        run: |
+          if [ "${{ inputs.deneme }}" = true ]; then echo "Bu bir denemedir, sitede sorun yok. Kendiliginden kapanacak." > rapor.md; exit 1; fi
+          python denetim/denetle.py
       - name: Sonucu bildir
         env:
           GH_TOKEN: ${{ github.token }}

@@ -52,8 +52,9 @@ def check(cfg, get=fetch, before=None, now=None, rng=random):
         bad.append(f"Yalnızca {len(live)} mağaza okunabiliyor.")
     old = {s["name"]: s for s in (before or {}).get("shops", []) if s.get("status") == "ok" and s["products"]}
     names = {s["name"] for s in live}
-    for name, o in old.items():
-        if name not in names:
+    listed = {s["name"] for s in shops}  # bilerek çıkarılan veya adı değişen mağaza sorun değil
+    for name in old:
+        if name in listed and name not in names:
             bad.append(f"{name}: dün okunuyordu, son taramada okunamadı.")
     for s in live:
         n, prev = len(s["products"]), len(old.get(s["name"], {}).get("products", []))
