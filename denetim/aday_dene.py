@@ -16,6 +16,7 @@ def probe(url):
     out = []
     try:
         c = crawl.Client({"url": url}); home = c.get(url + "/")
+        out.append("  başlık: " + " | ".join(re.findall(r"<title[^>]*>([^<]*)", home)[:1] + re.findall(r'og:site_name[^>]*content="([^"]*)', home)[:1] + sorted(set(re.findall(r"(?i)pokegems|rawdy", home)))))
         links = [urllib.parse.urljoin(url + "/", h) for h in re.findall(r"""href=["']([^"'#]+)""", home)]
         pick = list(dict.fromkeys(l for l in links if re.search(r"mesafeli|iletisim|contact|legal|hakkimizda|bize-ulasin|on-bilgilendirme", l, re.I) and urllib.parse.urlsplit(l).netloc.endswith(urllib.parse.urlsplit(url).netloc.removeprefix("www."))))[:5]
         for l in pick:
