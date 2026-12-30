@@ -14,7 +14,7 @@ ancient roar|raging surf|ruler of the black flame|snow hazard|clay burst|triplet
 paradigm trigger|gem pack|terastal gathering|blade awakening|chasing glory|brilliant illusions|151"""
 SETS = [s for line in SETS.splitlines() for s in line.split("|")]
 ALIASES = {"prismatic evolution ": "prismatic evolutions ", "battle partner ": "battle partners ",
-           "30th anniversary celebrations": "30th celebration", "abyys": "abyss eye", "abyss eye eye": "abyss eye", "terastal fest ": "terastal festival "}
+           "abyys": "abyss eye", "abyss eye eye": "abyss eye", "terastal fest ": "terastal festival "}
 OTHER = re.compile(r"one piece|riftbound|magic the|magic:|\bmtg\b|yu-?gi-?oh|lorcana|topps|panini|gundam|digimon"
                    r"|dragon ball|naruto|star wars|union arena|weiss|flesh and blood|formula 1|\buefa\b|\bnba\b|nintendo switch|kulakl[ıi]k", re.I)
 
@@ -57,7 +57,7 @@ def kind(n):
         return "Blister"
     if re.search(r"\btins?\b", n):
         return "Tin"
-    if re.search(r"booster|\bpaket|\bpack\b", n):
+    if re.search(r"booster|\bpaket|\bpack\b|\bsingle packs\b", n):
         return "Booster Pack"
     if re.search(r"\(series \d\)|\bdisplay$", n):
         return "Koleksiyon kutusu"
@@ -80,7 +80,8 @@ def group(n, typ, lang):
     n = re.sub(r"vol\.? ?(\d+)", r"vol\1.", n)
     if typ == "Booster Pack" and re.search(r"sleeved|\b([2-9]|[1-9]\d) (booster )?(pack|paket)|premium|collection|box|\d'?l[iu]\b", n):
         return None
-    t = n + " "
+    # mağazalar aynı sete "30th Anniversary", "30th Anniversary Celebrations" veya "30. Yıl Kutlaması" da diyor
+    t = re.sub(r"\b30(?:th|\.? ?yil) (?:(?:anniversary|kutlamasi)(?: celebrations?)?|celebrations)(?=\s)", "30th celebration", n + " ")
     for a, b in ALIASES.items():
         t = t.replace(a, b)
     found = [s for s in SETS if re.search(rf"\b{re.escape(s)}\b", t)]
@@ -114,3 +115,11 @@ def enrich(p):
     p["type"], p["lang"] = kind(n), language(n)
     p["group"] = group(n, p["type"], p["lang"])
     return p
+
+
+KNOWN = re.compile(r"\b(" + "|".join(re.escape(x) for x in SETS if x not in ("celebrations", "151", "gem pack")) + r")\b")
+
+
+def known_set(name):
+    """Adında "Pokémon" yazmasa da set adından Pokémon ürünü olduğu anlaşılanlar."""
+    return bool(KNOWN.search(norm(name)))

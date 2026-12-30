@@ -17,7 +17,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from classify import OTHER, enrich
+from classify import OTHER, enrich, known_set
 
 ROOT = Path(__file__).parent
 UA = "Kartkaca/0.3 (+https://github.com/drpmr93/poketakip)"
@@ -259,7 +259,7 @@ def pages(c, shop, old):
         raise RuntimeError("ürünler başka adreste: " + ", ".join(sorted(away)[:3]))
     prev = {p["url"]: p for p in old}
     week = (datetime.now(timezone.utc) - timedelta(days=7)).isoformat()
-    skip = {u: t for u, t in c.skip.items() if t > week}  # Pokémon ürünü olmadığı bilinen sayfalar
+    skip = {u: t for u, t in c.skip.items() if t > week and not known_set(urllib.parse.urlsplit(u).path.replace("-", " "))}  # Pokémon ürünü olmadığı bilinen sayfalar
     urls = [u for u in urls if u not in skip]
     # önce hiç görülmeyenler, sonra en uzun süredir bakılmayanlar
     order = sorted(urls, key=lambda u: prev[u].get("checked") or "" if u in prev else "")
@@ -280,7 +280,7 @@ def pages(c, shop, old):
             fails += 1
             print("   atlandı:", url, repr(e)[:120], file=sys.stderr)
             continue
-        if p and (KEY.search(text) or shop.get("only_pokemon")) and not OTHER.search(p["name"]):
+        if p and (KEY.search(text) or shop.get("only_pokemon") or known_set(p["name"])) and not OTHER.search(p["name"]):
             if shop.get("stock_unverified"):
                 p["stock"] = None
             out[url] = {**p, "checked": now()}
