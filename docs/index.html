@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Poké Takip</title>
+<title>Kartkaça – kart fiyatları tek sayfada</title>
 <meta name="description" content="Türkiye'deki Pokémon TCG mağazalarının fiyat ve stoklarını tek sayfada karşılaştırın.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#b3261e">
 <link rel="icon" type="image/svg+xml" href="logo.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta property="og:title" content="Poké Takip">
+<meta property="og:title" content="Kartkaça">
 <meta property="og:description" content="Türkiye'deki Pokémon TCG mağazalarının fiyat ve stokları tek sayfada.">
-<meta property="og:image" content="https://drpmr93.github.io/poketakip/paylasim.png">
+<meta property="og:image" content="https://drpmr93.github.io/poketakip/paylasim.png?v=2">
 <meta name="twitter:card" content="summary_large_image">
 <style>
 :root{--bg:#f7f4f2;--card:#fff;--fg:#26191a;--mut:#6d5f5f;--line:#e6dedb;--ink:#b3261e;--sun:#ffd23f;--ok:#0b7a4b;--okbg:#e0f5ea;--no:#6d5f5f;--nobg:#eeeae8;--sel:#b3261e;--selfg:#fff;--link:#b3261e}
@@ -72,7 +72,7 @@ footer{margin:36px 0 40px;color:var(--mut);font-size:13px;max-width:75ch}
 </head>
 <body>
 <header><div class="wrap">
-  <div class="brand"><img src="logo-mark.svg" alt="" width="51" height="64"><div><h1>Poké <i>Takip</i></h1><p>Türkiye'deki Pokémon TCG mağazaları tek sayfada</p></div></div>
+  <div class="brand"><img src="logo-mark.svg" alt="" width="51" height="64"><div><h1>Kart<i>kaça</i></h1><p>Kart fiyatları tek sayfada</p></div></div>
   <dl class="stats"><div><dt>mağaza</dt><dd id="nShops">–</dd></div><div><dt>ürün</dt><dd id="nItems">–</dd></div><div><dt>stokta</dt><dd id="nStock">–</dd></div></dl>
 </div></header>
 <main class="wrap">
@@ -91,7 +91,7 @@ footer{margin:36px 0 40px;color:var(--mut);font-size:13px;max-width:75ch}
   <button type="button" id="more" hidden>Daha fazla göster</button>
   <h2>Mağazalar</h2>
   <ul id="shops"></ul>
-  <footer id="foot">Fiyat ve stoklar otomatik toplanır, gecikmeli veya hatalı olabilir. Satın almadan önce mağazanın sayfasını kontrol edin. Karşılaştırmalar ürün adına göre otomatik eşleştirilir. Görseller mağazalara ve hak sahiplerine aittir. Bu site The Pokémon Company, Nintendo veya listelenen mağazalarla bağlantılı değildir.</footer>
+  <footer id="foot">Fiyat ve stoklar otomatik toplanır, gecikmeli veya hatalı olabilir. Satın almadan önce mağazanın sayfasını kontrol edin. Karşılaştırmalar ürün adına göre otomatik eşleştirilir. Görseller mağazalara ve hak sahiplerine aittir. Kartkaça resmi bir Pokémon sitesi değildir ve satış yapmaz; The Pokémon Company, Nintendo veya listelenen mağazalarla bağlantılı değildir.</footer>
 </main>
 <script>
 const $ = id => document.getElementById(id);

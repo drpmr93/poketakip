@@ -10,7 +10,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 HERE = Path(__file__).parent
-UA = "PokeTakip-denetim/1.0 (+https://github.com/drpmr93/poketakip)"
+UA = "Kartkaca-denetim/1.0 (+https://github.com/drpmr93/poketakip)"
 
 
 def fetch(url, limit=20_000_000):

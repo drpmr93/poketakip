@@ -1,4 +1,4 @@
-# Poké Takip
+# Kartkaça (eski adı Poké Takip)
 
 - `shops.json`: takip edilen mağazalar. `seeds` ürün listesi sayfaları, `sitemap` ürün adresi filtresi, `delay` istekler arası bekleme (sn).
 - `crawl.py`: yaklaşık 4 saatte bir GitHub Actions ile çalışır, sonucu `docs/data.json` dosyasına yazar.

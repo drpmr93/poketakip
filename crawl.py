@@ -20,7 +20,7 @@ from pathlib import Path
 from classify import OTHER, enrich
 
 ROOT = Path(__file__).parent
-UA = "PokeTakip/0.2 (+https://github.com/drpmr93/poketakip)"
+UA = "Kartkaca/0.3 (+https://github.com/drpmr93/poketakip)"
 BUDGET = 40 * 60     # mağaza başına en uzun süre (sn)
 KEEP_DAYS = 3        # bu süre doğrulanamayan ürün listeden düşer
 KEY = re.compile(r"pok[eé]mon", re.I)
