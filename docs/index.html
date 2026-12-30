@@ -106,7 +106,7 @@ const TYPES = ['Kapalı ürünler', 'Booster Box', 'Elite Trainer Box', 'Booster
 const LOOSE = new Set(['Tekli kart', 'Graded', 'Aksesuar', 'Diğer']);
 const ORDER = Object.fromEntries(TYPES.map((t, i) => [t, i]));
 // Google işletme kimlikleri (place ID). Puanlar Google kuralları gereği burada saklanmaz, bağlantıyla açılır.
-const GOOGLE = {'PokeTyphoons': 'ChIJOeavgFCvyhQRIA7vsIzmoKk', 'Card House': 'ChIJryUUCy63yhQRTqrCLrqerqI', 'Mega Collectable': 'ChIJ5YVPcsy7yhQRnssKDbHi6t0', 'VAULTR TCG': 'ChIJS9MhQoCFwxQRSsfaQcAfPE4', 'Start Oyun': 'ChIJGfQQZNVftRQR6O_H1p7adMs', 'CardStore': 'ChIJaw6CK1bHyhQRFpqtQBefM7Q', 'Gameland': 'ChIJOVRQoA5J0xQRRx8JUtM__fo'};
+const GOOGLE = {'PokeTyphoons': 'ChIJOeavgFCvyhQRIA7vsIzmoKk', 'Card House': 'ChIJryUUCy63yhQRTqrCLrqerqI', 'Mega Collectable': 'ChIJ5YVPcsy7yhQRnssKDbHi6t0', 'VAULTR TCG': 'ChIJS9MhQoCFwxQRSsfaQcAfPE4', 'Start Oyun': 'ChIJGfQQZNVftRQR6O_H1p7adMs', 'CardStore': 'ChIJaw6CK1bHyhQRFpqtQBefM7Q', 'Gameland': 'ChIJOVRQoA5J0xQRRx8JUtM__fo', 'Lemon Cards': 'ChIJudNMXh_JyhQRSuUnT0ts4iQ'};
 const gmaps = n => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(n) + '&query_place_id=' + GOOGLE[n];
 let items = [], type = TYPES[0], view = 'cmp', limit = 48;
 

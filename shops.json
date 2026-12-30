@@ -19,5 +19,6 @@
   {"name": "Keeperz", "url": "https://keeperz.co", "sitemap": "pokemon|booster|elite-trainer|bundle|blister|mini-tin|collection|premium", "max": 500},
   {"name": "Rakundan", "url": "https://rakundan.com", "sitemap": "pokemon|booster|elite-trainer|bundle|blister|mini-tin|collection|premium", "max": 700},
   {"name": "Gameland", "url": "https://www.gameland.com.tr", "sitemap": "pokemon"},
+  {"name": "Lemon Cards", "url": "https://lemoncards.com.tr", "sitemap": "pokemon|booster|elite-trainer|etb|bundle|blister|tin(-|$)|collection|premium", "max": 700},
   {"name": "Sagentech", "url": "https://www.sagentech.com", "sitemap": "pokemon-(tcg|kart|trading)", "max": 500}
 ]
