@@ -29,6 +29,15 @@ def probe(url):
         locs = crawl.from_sitemap(c, ".")
         key = [l for l in locs if re.search("pokemon|booster|elite-trainer", l, re.I)]
         random.seed(1); out.append(f"  sitemap toplam {len(locs)}, anahtar {len(key)}: {[l.replace(url, '') for l in random.sample(key or locs, min(6, len(key or locs)))]}")
+        for l in random.sample(key, min(8, len(key))):
+            try:
+                p, _ = crawl.parse_product(c.get(l), l); out.append(f"  ürün: {p and (p['name'][:70], p['price'], p['stock'])} {l}")
+            except Exception as e: out.append(f"  ürün: {l} {e}")
+        for m in ("from_shopify", "from_woo"):
+            f = getattr(crawl, m, None)
+            if f:
+                try: r = f(c); out.append(f"  {m}: {len(r or [])} ürün, stokta {sum(p['stock'] is True for p in r or [])}, örnek {[(p['name'][:50], p['price'], p['stock']) for p in (r or [])[:6]]}")
+                except Exception as e: out.append(f"  {m}: {repr(e)[:120]}")
     except Exception as e: out.append(f"  HATA {e}")
     return url, out
 
