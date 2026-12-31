@@ -59,6 +59,12 @@ class T(unittest.TestCase):
         with mock.patch("crawl.from_sitemap", lambda c, p: ["https://baska.test/u1"]):
             r = crawl.crawl_shop({"name": "A", "url": "https://a.test", "sitemap": "."})
         self.assertEqual((r[1], r[2]), ([], "error")); self.assertIn("baska.test", r[3])
+    def test_html_shop(self):
+        page = '<h1 class="a"> Pokemon TCG: ex Tin </h1><div><!--[if]--><span class="b"> ₺3.900,00 </span><span class="text-xl line-through"> ₺6.900,00 </span></div><span>%s</span><form>₺1</form>'
+        got = [crawl.parse_html(page % x, "https://a.test/u")[0] for x in ("Stokta", "Stokta Yok", "Tükendi", "")]
+        self.assertEqual([(g["name"], g["price"], g["stock"]) for g in got], [("Pokemon TCG: ex Tin", 3900.0, x) for x in (True, False, False, None)])
+        old_first = page.replace('<span class="b"> ₺3.900,00 </span><span class="text-xl line-through"> ₺6.900,00 </span>', '<span class="line-through">₺6.900,00</span><span>₺3.900,00</span>')
+        self.assertEqual(crawl.parse_html(old_first % "Stokta", "https://a.test/u")[0]["price"], 3900.0)
 
 class C(unittest.TestCase):
     def check(self, name, typ, grp):

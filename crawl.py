@@ -201,6 +201,21 @@ def parse_product(page, url):
     return None, ""
 
 
+def parse_html(page, url):
+    """Yapısal verisi olmayan mağazalar ("html": true): ürün başlığı ile sepet formu arasındaki fiyat ve stok yazısı."""
+    m = re.search(r"<h1[^>]*>(.*?)</h1>(.*?)<form", re.sub(r"<!--.*?-->", "", page, flags=re.S), re.S)
+    if not m:
+        return None, ""
+    strip = lambda h: re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", h))).strip()
+    body = strip(re.sub(r"<(\w+)[^>]*line-through[^>]*>.*?</\1>", " ", m[2], flags=re.S))  # üstü çizili eski fiyat
+    price = re.search(r"₺\s*([\d.,]+)|([\d.,]+)\s*(?:₺|TL\b)", body)
+    if not price:
+        return None, ""
+    gone = re.search(r"tükendi|stokta (?:yok|değil)|stok yok", body, re.I)
+    stock = False if gone else True if re.search(r"\bstokta\b", body, re.I) else None
+    return item(strip(m[1]), number(price[1] or price[2]), stock, url, meta(page, "og:image")), strip(m[1])
+
+
 # ---------- ürün adreslerini bulma ----------
 def from_sitemap(c, pattern):
     queue, seen, urls = [m for m in c.robots.site_maps() or []] or [c.base + "/sitemap.xml"], set(), []
@@ -268,7 +283,7 @@ def pages(c, shop, old):
         if c.late() or fails >= 8:
             break
         try:
-            p, text = parse_product(c.get(url), url)
+            p, text = (parse_html if shop.get("html") else parse_product)(c.get(url), url)
             fails = 0
         except urllib.error.HTTPError as e:
             if e.code in (404, 410):
