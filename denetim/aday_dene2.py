@@ -5,7 +5,7 @@ import crawl
 c = crawl.Client({"url": "https://goblin-store.com"})
 B = "https://goblin-store.com/categories/koleksiyon-kart-oyunlari/pokemon"
 def links(p): return list(dict.fromkeys(urllib.parse.urljoin(B, h) for h in re.findall(r"""href=["']([^"'#]+)""", p)))
-print("## https robots", c.get("https://goblin-store.com/robots.txt")[:300].replace("\n", " / ") if True else "")
+print("## https robots", repr(c.get("https://goblin-store.com/robots.txt")[:300]))
 seen = {}
 for q in ("", "?page=2", "?page=3", "?page=9"):
     try:
@@ -16,7 +16,7 @@ prod = [x for x in seen if re.search(r"/(products?|urun)/", x)]
 print("urun", len(prod))
 for u in prod[:8]:
     p = c.get(u); r, _ = crawl.parse_product(p, u)
-    print("URUN", u, r and (r["name"], r["price"], r["stock"], r["image"]), "ld", len(crawl.jsonld(p)), re.findall(r"(?i)(tükendi|stokta[^<]{0,20}|sepete ekle|add to cart|out of stock)", p)[:6], re.findall(r'<meta[^>]*(?:price|availab)[^>]*>', p)[:4])
+    print("URUN", u, r and (r["name"], r["price"], r["stock"], r["image"]), re.findall(r"(?i)(tükendi|stokta[^<]{0,20}|sepete ekle|add to cart|out of stock)", p)[:6], re.findall(r'<meta[^>]*(?:price|availab)[^>]*>', p)[:4])
 if prod:
     p = c.get(prod[0]); i = p.find("₺"); print("HAM", re.sub(r"\s+", " ", p[max(0, i-1800):i+1200]))
 for u in ("terms-conditions", "shipping-returns", "privacy-policy"):
