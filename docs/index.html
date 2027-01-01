@@ -77,8 +77,8 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--link)}
 .item,.group{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .item{display:flex;flex-direction:column;text-decoration:none;transition:border-color .15s,box-shadow .15s}
 .item:hover{border-color:var(--link);box-shadow:0 6px 20px #26191a1f}
-.pic{height:190px;background:#fff;display:flex;align-items:center;justify-content:center;color:#7b849b;font-size:13px;padding:10px;border-bottom:1px solid var(--line)}
-.pic img{max-width:100%;max-height:100%;object-fit:contain}
+.pic{height:190px;background:color-mix(in srgb,var(--card) 88%,var(--sun));display:flex;padding:10px;border-bottom:1px solid var(--line)}
+.pic svg{width:100%;height:100%}
 .body{display:flex;flex-direction:column;gap:7px;padding:13px;flex:1}
 .name{font-weight:600;flex:1;overflow-wrap:anywhere}.sm{color:var(--mut);font-size:13px}
 .price{font-size:21px;font-weight:700;font-variant-numeric:tabular-nums}.price s{font-size:14px;font-weight:400;color:var(--mut);margin-left:6px}
@@ -125,7 +125,7 @@ footer{margin:36px 0 210px;color:var(--mut);font-size:13px;max-width:75ch}
   <button type="button" id="more" hidden>Daha fazla göster</button>
   <h2>Mağazalar</h2>
   <ul id="shops"></ul>
-  <footer><span id="scan"></span>Fiyat ve stoklar otomatik toplanır, gecikmeli veya hatalı olabilir. Satın almadan önce mağazanın sayfasını kontrol edin. Karşılaştırmalar ürün adına göre otomatik eşleştirilir. Görseller mağazalara ve hak sahiplerine aittir. Kartkaça satış yapmaz ve resmi bir Pokémon veya Magic: The Gathering sitesi değildir; The Pokémon Company, Nintendo, Wizards of the Coast veya listelenen mağazalarla bağlantılı değildir.</footer>
+  <footer><span id="scan"></span>Fiyat ve stoklar otomatik toplanır, gecikmeli veya hatalı olabilir. Satın almadan önce mağazanın sayfasını kontrol edin. Karşılaştırmalar ürün adına göre otomatik eşleştirilir. Ürün görselleri temsilidir ve Kartkaça'nın özgün çizimleridir; gerçek ürünü mağazanın sayfasında görebilirsiniz. Kartkaça satış yapmaz ve resmi bir Pokémon veya Magic: The Gathering sitesi değildir; The Pokémon Company, Nintendo, Wizards of the Coast veya listelenen mağazalarla bağlantılı değildir.</footer>
 </main>
 <script>
 const $ = id => document.getElementById(id);
@@ -152,25 +152,54 @@ const gmaps = n => 'https://www.google.com/maps/search/?api=1&query=' + encodeUR
 let game = 'pokemon', G = GAMES.pokemon, items = [], type = G.types[0], view = 'cmp', limit = 48;
 const order = t => G.types.indexOf(t);
 
-const pic = src => {
-  const box = el('div', 'pic', 'Görsel yok');
-  if (safe(src)) { const i = el('img'); i.alt = ''; i.loading = 'lazy'; i.referrerPolicy = 'no-referrer'; i.onerror = () => box.replaceChildren('Görsel yok'); i.src = src; box.replaceChildren(i); }
-  return box;
-};
+// Ürün çizimleri: tümü özgündür, mağaza veya marka fotoğrafı kullanılmaz. Şekil ürün türünü, renk ve desen seti belirtir.
+const SHAPE = {'Booster Box': 'box', 'Play Booster Kutusu': 'box', 'Collector Booster Kutusu': 'box', 'Booster Pack': 'pack', 'Play Booster Paketi': 'pack', 'Collector Booster Paketi': 'pack', 'Diğer Booster': 'pack',
+  'Elite Trainer Box': 'chest', 'Bundle': 'chest', 'Booster Bundle': 'trio', 'Blister': 'blister', 'Tin': 'tin', 'Koleksiyon kutusu': 'gift', 'Özel Kutu': 'gift', 'Başlangıç Seti': 'gift', 'Prerelease': 'gift',
+  'Commander Destesi': 'deck', 'Tekli kart': 'card', 'Graded': 'slab', 'Aksesuar': 'binder'};
+const MOTIF = ['M0-22L16 0L0 22L-16 0ZM0-11L8 0L0 11L-8 0Z', 'M0-22L6-6L22 0L6 6L0 22L-6 6L-22 0L-6-6Z', 'M-20 14L0-20L20 14ZM-9 8L0-7L9 8Z', 'M0-21A21 21 0 1 1 0 21A21 21 0 1 1 0-21ZM0-10A10 10 0 1 0 0 10A10 10 0 1 0 0-10Z', 'M-20-12H20L12-3H-12ZM-14 3H14L0 20Z', 'M-19-11L0-22L19-11V11L0 22L-19 11ZM-9-5L0-10L9-5V5L0 10L-9 5Z'];
+const artCache = new Map();
+function art(p) {
+  const shape = SHAPE[p.type] || 'card', key = norm(p.group ? p.group.split(' · ')[0].replace(p.type, '') : p.name), id = shape + key;
+  if (artCache.has(id)) return artCache.get(id);
+  let n = 7; for (const c of key) n = (n * 31 + c.charCodeAt(0)) >>> 0;
+  const hue = n % 360, m = MOTIF[(n >>> 9) % 6], A = `hsl(${hue} 55% 42%)`, B = `hsl(${hue} 60% 30%)`, C = `hsl(${hue} 60% 62%)`, L = `hsl(${(hue + 45) % 360} 85% 72%)`;
+  const mark = (x, y, s, f = L) => `<path fill="${f}" fill-rule="evenodd" transform="translate(${x} ${y}) scale(${s})" d="${m}"/>`;
+  const r = (x, y, w, h, f, q = 0) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="${f}"/>`;
+  const zig = (x, y, w, k) => range(w / 8, i => `l4 ${-3 * k}l4 ${3 * k}`.replace(/ -?0/g, ' 0'));
+  const pack = (x, y, w = 64, h = 100) => `<path fill="${A}" d="M${x} ${y}${zig(x, y, w, 1)}V${y + h}${range(w / 8, () => 'l-4 3l-4-3')}Z"/>${r(x, y + 9, w, 3, B)}${r(x, y + h - 12, w, 3, B)}<path fill="#fff" opacity=".16" d="M${x + 6} ${y + 12}H${x + 18}L${x + 10} ${y + h - 12}H${x + 6}Z"/>${mark(x + w / 2, y + h / 2, w / 64)}`;
+  const face = (x, y, w, h) => r(x, y, w, h, '#fff', 6) + r(x + 4, y + 4, w - 8, h - 8, A, 4) + r(x + 9, y + 10, w - 18, h * .46, C, 3) + mark(x + w / 2, y + 10 + h * .23, w / 88) + r(x + 9, y + h * .66, w - 18, 4, C, 2) + r(x + 9, y + h * .76, (w - 18) * .7, 4, C, 2);
+  const body = {
+    pack: () => pack(68, 20),
+    trio: () => `<g transform="rotate(-10 60 130)">${pack(36, 28, 56, 90)}</g><g transform="rotate(10 140 130)">${pack(108, 28, 56, 90)}</g><g stroke="#fff" stroke-width="2" stroke-linejoin="round">${pack(72, 22, 56, 94).split('/>')[0]}/></g>${pack(72, 22, 56, 94)}`,
+    box: () => `<path fill="${B}" d="M34 52L54 18H146L166 52Z"/>${range(6, i => r(50 + i * 17, 34, 14, 30, i % 2 ? C : L, 2))}${r(30, 52, 140, 74, A, 4)}${r(30, 52, 140, 9, B)}<path fill="#fff" opacity=".12" d="M30 61H78L54 126H30Z"/>${mark(100, 93, 1.15)}`,
+    chest: () => `<path fill="${C}" d="M50 30L64 16H164L150 30Z"/><path fill="${B}" d="M150 30L164 16V112L150 126Z"/>${r(50, 30, 100, 96, A)}${r(50, 54, 100, 4, B)}${mark(100, 90, 1.25)}${r(60, 38, 80, 8, L, 4)}`,
+    blister: () => `<path fill="${C}" fill-rule="evenodd" d="M60 12H140A6 6 0 0 1 146 18V128A6 6 0 0 1 140 134H60A6 6 0 0 1 54 128V18A6 6 0 0 1 60 12ZM90 20A3 3 0 0 0 90 27H110A3 3 0 0 0 110 20Z"/>${pack(76, 42, 48, 78)}`,
+    tin: () => `<path fill="${A}" d="M42 44V112A58 15 0 0 0 158 112V44Z"/><ellipse cx="100" cy="44" rx="58" ry="16" fill="${C}"/><ellipse cx="100" cy="42" rx="48" ry="11" fill="${A}"/><path fill="none" stroke="${B}" stroke-width="3" d="M42 58A58 15 0 0 0 158 58"/>${mark(100, 94, 1)}`,
+    gift: () => `${r(32, 22, 136, 106, A, 6)}${r(42, 32, 116, 86, B, 4)}${face(50, 40, 48, 70)}${pack(108, 44, 40, 62)}`,
+    deck: () => `${range(3, i => r(66 + i * 5, 16 + i * 4, 60, 60, i % 2 ? '#fff' : L, 4))}${r(56, 48, 88, 82, A, 5)}<path fill="${B}" d="M56 53A5 5 0 0 1 61 48H139A5 5 0 0 1 144 53V60L100 76L56 60Z"/>${mark(100, 102, .85)}`,
+    card: () => `<g transform="rotate(-5 100 74)">${face(60, 16, 82, 116)}</g>`,
+    slab: () => `${r(54, 8, 92, 132, '#cfd6e4', 8)}${r(60, 14, 80, 18, '#fff', 3)}${r(66, 20, 44, 6, A, 2)}${r(122, 18, 12, 10, L, 2)}${face(65, 38, 70, 94)}`,
+    binder: () => `${r(48, 18, 108, 112, A, 8)}${r(48, 18, 20, 112, B, 6)}${range(4, i => r(80 + i % 2 * 34, 30 + (i >> 1) * 46, 28, 40, i % 3 ? C : L, 3))}`,
+  }[shape]();
+  const out = `<svg viewBox="0 0 200 150" aria-hidden="true"><ellipse cx="100" cy="139" rx="66" ry="5" fill="#26191a" opacity=".14"/>${body}</svg>`;
+  artCache.set(id, out);
+  return out;
+}
+const pic = p => { const box = el('div', 'pic'); box.innerHTML = art(p); return box; };
 const stockTag = p => p.preorder ? el('span', 'tag hot', 'Ön sipariş') : p.stock === true ? el('span', 'tag in', 'Stokta') : p.stock === false ? el('span', 'tag out', 'Tükendi') : el('span', 'tag', 'Stok bilinmiyor');
 const cheaper = p => p.was && p.price && p.price < p.was && recent(p.changed);
 
 function card(p) {
   const tags = el('div', 'tags', stockTag(p), recent(p.first) ? el('span', 'tag hot', 'Yeni') : null, cheaper(p) ? el('span', 'tag hot', 'Fiyatı düştü') : null, el('span', 'tag', p.lang));
   const price = el('div', 'price', tl(p.price), cheaper(p) ? el('s', '', tl(p.was)) : null);
-  return link(el('a', 'item', pic(p.image), el('div', 'body', tags, el('div', 'name', p.name), price, el('div', 'sm', p.shop + ' · ' + ago(p.checked)))), p.url);
+  return link(el('a', 'item', pic(p), el('div', 'body', tags, el('div', 'name', p.name), price, el('div', 'sm', p.shop + ' · ' + ago(p.checked)))), p.url);
 }
 function groupCard([title, ps]) {
   const [name, lang] = title.split(' · '), prices = ps.filter(p => p.stock !== false).map(p => p.price);
   const diff = prices.length > 1 ? Math.max(...prices) - Math.min(...prices) : 0;
   const rows = ps.map(p => el('li', '', link(el('a', '', el('span', '', p.shop), stockTag(p), el('b', '', tl(p.price))), p.url)));
   rows.forEach((r, i) => r.firstChild.title = ps[i].name + ' (' + ago(ps[i].checked) + ')');
-  return el('article', 'group', el('div', 'gh', pic((ps.find(p => p.image) || {}).image), el('div', '', el('h3', '', name),
+  return el('article', 'group', el('div', 'gh', pic(ps[0]), el('div', '', el('h3', '', name),
     el('div', 'sm', lang + ' · ' + new Set(ps.map(p => p.shop)).size + ' mağaza'), diff ? el('div', 'sm', 'Fark: ' + tl(diff)) : null)), el('ul', '', ...rows));
 }
 function match(p, words) {

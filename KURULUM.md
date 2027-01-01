@@ -17,3 +17,6 @@ Sorun bulursa depoda bir "issue" açar, düzelince kapatır. Her taramadan sonra
 
 ## Alan adı
 Site https://kartkaca.com adresinde (METUnic, yenileme 1 Ocak 2028). DNS: dört A kaydı (185.199.108-111.153) ve www için CNAME drpmr93.github.io. Adres `docs/CNAME` dosyasında; bu dosya silinirse alan adı siteden kopar. kartkaca.com.tr METUnic'te kartkaca.com'a yönlendirilir.
+
+## Görseller
+Sitede mağaza, stok veya marka fotoğrafı kullanılmaz; `docs/index.html` içindeki `art()` her ürün türü için özgün çizim üretir ve tarayıcı görsel adresi kaydetmez.

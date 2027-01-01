@@ -38,7 +38,7 @@ class T(unittest.TestCase):
         self.assertEqual(sorted(d), ["u1", "u2", "u4"])
         self.assertEqual((d["u1"]["price"], d["u1"]["stock"]), (1234.5, True))
         self.assertIs(d["u2"]["stock"], False)
-        self.assertTrue(d["u4"]["preorder"]); self.assertEqual(d["u4"]["image"], "https://a.test/r.jpg")
+        self.assertTrue(d["u4"]["preorder"]); self.assertNotIn("image", d["u4"])
     def test_category_page(self):
         page = ld("Pokemon A", 50).replace("<title>Pokemon A | X", "<title>Booster Box | X")
         page += ld("Pokemon B", 60).split("</title>")[1]

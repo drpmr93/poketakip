@@ -82,6 +82,9 @@ def main():
     if only:
         new = {**old, **{x["url"]: x for x in data}}
         data = [new[u] for u in order if u in new]
+    for x in data:
+        for p in x["products"]:
+            p.pop("image", None)
     OUT.write_text(json.dumps({"generated": crawl.now(), "shops": data}, ensure_ascii=False, separators=(",", ":")), "utf-8")
 
 
