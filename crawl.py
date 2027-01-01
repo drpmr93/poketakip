@@ -262,8 +262,30 @@ def from_listing(c, seeds, link):
     return list(dict.fromkeys(u for p in pages for u in p))
 
 
+def next_links(c, seeds, link):
+    """Sayfa numarası yerine "sonraki" bağlantısı kullanan mağazalar."""
+    urls, page, seen, todo = {}, None, set(), list(seeds)
+    while (page or todo) and not c.late():
+        if not page:
+            page, start = todo.pop(0), len(seen)
+        if page in seen or len(seen) - start >= 40:  # kategori başına en çok 40 sayfa
+            page = None
+            continue
+        seen.add(page)
+        text = c.get(page)
+        for href in re.findall(r"""<a\b[^>]*?href=["']([^"'#?]+)""", text, re.I):
+            u = urllib.parse.urljoin(page, html.unescape(href))
+            if u.startswith(c.base + "/") and re.search(link or ".", u):
+                urls[u] = 1
+        m = re.search(r"""href=["']([^"']*direction=next[^"']*)""", text)
+        page = m and urllib.parse.urljoin(page, html.unescape(m[1]))
+        if page and not page.startswith(c.base + "/"):
+            page = None
+    return list(urls)
+
+
 def pages(c, shop, old):
-    urls = from_listing(c, shop["seeds"], shop.get("link")) if shop.get("seeds") else from_sitemap(c, shop.get("sitemap", "pokemon"))
+    urls = (next_links if shop.get("next_links") else from_listing)(c, shop["seeds"], shop.get("link")) if shop.get("seeds") else from_sitemap(c, shop.get("sitemap", "pokemon"))
     if not urls:
         c.info = {"candidates": 0}
         return []

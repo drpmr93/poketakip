@@ -1,0 +1,33 @@
+name: Magic guncelle
+# Pokemon taramasindan iki saat sonra calisir; magazalara ayni anda iki tarama gitmesin.
+on:
+  schedule:
+    - cron: "17 2-22/4 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency: mtg-${{ github.ref }}
+jobs:
+  tara:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python mtg/test_mtg.py
+      - run: python mtg/tara.py
+      - run: |
+          git config user.name "poketakip-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add docs/mtg.json
+          git diff --cached --quiet || (git commit -m "Magic veri guncellemesi" && git pull --rebase -X theirs && git push)
+      - name: Siteyi yeniden yayinla
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds"

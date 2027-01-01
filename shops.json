@@ -14,7 +14,7 @@
   {"name": "Gorilla Custom Cards", "url": "https://www.gorillacustomcards.com"},
   {"name": "Start Oyun", "url": "https://startcollectible.com"},
   {"name": "CardStore", "url": "https://cardstore.com.tr", "sitemap": "pokemon|booster|elite-trainer|bundle|blister|mini-tin|collection|premium", "max": 700},
-  {"name": "Geekside Cards", "url": "https://www.geeksidecards.com", "seeds": ["https://www.geeksidecards.com/collections/pokemon-tcg-kapali-urunler?page={page}", "https://www.geeksidecards.com/collections/pokemon-trading-card-game?page={page}"], "link": "/products/", "only_pokemon": true, "max": 400},
+  {"name": "Geekside Cards", "url": "https://www.geeksidecards.com", "seeds": ["https://www.geeksidecards.com/collections/pokemon-tcg-kapali-urunler", "https://www.geeksidecards.com/collections/pokemon-trading-card-game"], "link": "/products/", "next_links": true, "only_pokemon": true, "max": 400},
   {"name": "Rawdy", "url": "https://rawdy.com.tr", "sitemap": ".", "max": 600},
   {"name": "Keeperz", "url": "https://keeperz.co", "sitemap": "pokemon|booster|elite-trainer|bundle|blister|mini-tin|collection|premium", "max": 500},
   {"name": "Rakundan", "url": "https://rakundan.com", "sitemap": "pokemon|booster|elite-trainer|bundle|blister|mini-tin|collection|premium", "max": 700},

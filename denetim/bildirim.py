@@ -8,7 +8,9 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 ROOT, TR = Path(__file__).parent.parent, timezone(timedelta(hours=3))
-SEALED = {"Booster Box", "Elite Trainer Box", "Booster Bundle", "Booster Pack", "Koleksiyon kutusu", "Tin", "Blister"}
+SEALED = {"Booster Box", "Elite Trainer Box", "Booster Bundle", "Booster Pack", "Koleksiyon kutusu", "Tin", "Blister",
+          "Play Booster Kutusu", "Play Booster Paketi", "Collector Booster Kutusu", "Collector Booster Paketi", "Commander Destesi",
+          "Bundle", "Prerelease", "Başlangıç Seti", "Diğer Booster", "Özel Kutu"}
 
 
 def slots(now):
@@ -71,22 +73,26 @@ def git(*a):
     return subprocess.run(["git", "-C", str(ROOT), *a], capture_output=True, text=True, check=True).stdout
 
 
-def at(t):
-    rev = git("rev-list", "-1", f"--before={t.isoformat()}", "HEAD", "--", "docs/data.json").strip()
-    return json.loads(git("show", f"{rev}:docs/data.json"))
+def at(t, file):
+    """Dosyanın o andaki hâli; o sırada henüz yoksa None."""
+    rev = git("rev-list", "-1", f"--before={t.isoformat()}", "HEAD", "--", file).strip()
+    return json.loads(git("show", f"{rev}:{file}")) if rev else None
 
 
-def main(now=None):
-    now = now or datetime.now(timezone.utc)
-    start, end = slots(now)
-    a, b, last = at(start), at(end), at(now)
+def report(title, file, start, end, now):
+    a, b, last = at(start, file), at(end, file), at(now, file)
+    if last is None:
+        return
+    print(f"\n=== {title} ===")
     age = (now - datetime.fromisoformat(last["generated"])).total_seconds() / 3600
-    print(f"Dönem: {start:%d.%m %H:%M} - {end:%d.%m %H:%M} (Türkiye saati)")
-    ok = [s for s in b["shops"] if s["status"] == "ok"]
+    ok = [s for s in (b or last)["shops"] if s["status"] == "ok"]
     print(f"Durum: {len(ok)} mağaza, {sum(len(s['products']) for s in ok)} ürün, "
           f"{sum(p['stock'] is True for s in ok for p in s['products'])} stokta. Son tarama {age:.1f} saat önce.")
     if age > 10:
         print(f"SORUN: veriler {age:.0f} saattir yenilenmedi, taramalar durmuş olabilir.")
+    if a is None or b is None:
+        print("Bu bölüm yeni, karşılaştırılacak önceki veri yok.")
+        return
     if a["generated"] == b["generated"]:
         print("SORUN: bu dönemde hiç yeni tarama yapılmadı.")
     shops, stock, down, up, new = changes(a, b)
@@ -95,6 +101,14 @@ def main(now=None):
     lines += show("Yeniden stoğa girenler", stock) + show("Fiyatı en az %5 düşenler", down)
     lines += show("Yeni ürünler", new) + show("Fiyatı en az %5 artanlar", up, 5)
     print("\n".join(lines) or "Değişiklik yok.")
+
+
+def main(now=None):
+    now = now or datetime.now(timezone.utc)
+    start, end = slots(now)
+    print(f"Dönem: {start:%d.%m %H:%M} - {end:%d.%m %H:%M} (Türkiye saati)")
+    for title, file in (("Pokémon", "docs/data.json"), ("Magic", "docs/mtg.json")):
+        report(title, file, start, end, now)
 
 
 if __name__ == "__main__":

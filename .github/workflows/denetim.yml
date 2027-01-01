@@ -9,7 +9,7 @@ on:
         type: boolean
         default: false
   workflow_run:
-    workflows: [Guncelle]
+    workflows: [Guncelle, Magic guncelle]
     types: [completed]
   schedule:
     - cron: "7 5,11,17 * * *"

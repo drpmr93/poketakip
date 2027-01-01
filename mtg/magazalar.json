@@ -1,0 +1,18 @@
+[
+  {"name": "Card House", "url": "https://cardhouse.com.tr", "categories": ["https://cardhouse.com.tr/magic?page={page}"], "max": 500},
+  {"name": "Hobby Box", "url": "https://www.hobbybox.com.tr", "categories": ["https://www.hobbybox.com.tr/tr/kategori/magic"], "link": "/tr/urunler/[^/]+$", "only_magic": true, "no_sitemap": true},
+  {"name": "Mega Collectable", "url": "https://www.megacollectable.com", "categories": ["https://www.megacollectable.com/magic-the-gathering?sayfa={page}", "https://www.megacollectable.com/mtg?sayfa={page}"], "delay": 4, "max": 250},
+  {"name": "Cards Heaven", "url": "https://cardsheaven.com"},
+  {"name": "TheCardFather", "url": "https://thecardfather.com.tr"},
+  {"name": "VAULTR TCG", "url": "https://vaultrtcg.com", "categories": ["https://vaultrtcg.com/magic?page={page}"]},
+  {"name": "Slab and Pack", "url": "https://slabandpack.com"},
+  {"name": "PHD Collectibles", "url": "https://www.phdcollectibles.com", "categories": ["https://www.phdcollectibles.com/kategori/magic-the-gathering?page={page}"], "link": "/urun/"},
+  {"name": "Start Oyun", "url": "https://startcollectible.com"},
+  {"name": "Geekside Cards", "url": "https://www.geeksidecards.com", "categories": ["https://www.geeksidecards.com/collections/magic-the-gathering-kapali-urunler"], "link": "/products/mtg-", "next_links": true, "only_magic": true, "no_sitemap": true},
+  {"name": "Keeperz", "url": "https://keeperz.co", "categories": ["https://keeperz.co/magic-the-gathering?page={page}", "https://keeperz.co/magic-the-gathering-3?page={page}"]},
+  {"name": "Rakundan", "url": "https://rakundan.com", "categories": ["https://rakundan.com/magic-the-gathering?page={page}"]},
+  {"name": "Gameland", "url": "https://www.gameland.com.tr"},
+  {"name": "Lemon Cards", "url": "https://lemoncards.com.tr", "categories": ["https://lemoncards.com.tr/magic--the-gathering?page={page}", "https://lemoncards.com.tr/commander-deckleri?page={page}", "https://lemoncards.com.tr/collector-booster-paketleri-kutulari?page={page}"], "max": 300},
+  {"name": "Goblin Store", "url": "https://goblin-store.com", "categories": ["https://goblin-store.com/categories/koleksiyon-kart-oyunlari/magic-the-gathering?page={page}"], "link": "/products/", "only_magic": true, "html": true, "no_sitemap": true},
+  {"name": "Sagentech", "url": "https://www.sagentech.com"}
+]
