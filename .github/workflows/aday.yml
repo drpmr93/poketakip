@@ -1,6 +1,10 @@
 name: Aday magaza dene
 on:
   workflow_dispatch:
+    inputs:
+      alanadi:
+        description: 'Alan adi kaydini sorgula (uzantisiz, orn. kartkaca)'
+        default: ''
 permissions:
   contents: read
 jobs:
@@ -12,4 +16,5 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python denetim/aday_dene.py
+      - env: {ALAN: '${{ inputs.alanadi }}'}
+        run: if [ -n "$ALAN" ]; then python denetim/alanadi.py $ALAN; else python denetim/aday_dene.py; fi
