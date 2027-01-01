@@ -12,3 +12,12 @@ for n in sys.argv[1:]:
             while x := s.recv(4096): b += x
             print("SONUC", n + z, " / ".join(l.strip() for l in b.decode("utf-8", "replace").splitlines() if l.strip())[:350])
         except Exception as e: print("SONUC", n + z, repr(e))
+    for z in (".com", ".com.tr"):  # DNS ve sayfa
+        for h in (n + z, "www." + n + z):
+            try: print("DNS", h, sorted({x[4][0] for x in socket.getaddrinfo(h, 80, socket.AF_INET)}))
+            except OSError as e: print("DNS", h, e); continue
+            for p in ("http://", "https://"):
+                try:
+                    r = urllib.request.urlopen(p + h + "/", timeout=20); t = r.read(4000).decode("utf-8", "replace")
+                    print("SAYFA", p + h, r.status, "->", r.geturl(), t[t.find("<title"):][:70].replace("\n", " "))
+                except Exception as e: print("SAYFA", p + h, str(e)[:120])
