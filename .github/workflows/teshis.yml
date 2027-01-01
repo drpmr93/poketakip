@@ -1,0 +1,27 @@
+name: Teshis
+on:
+  push:
+    branches: [mtg-teshis]
+permissions:
+  contents: read
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cat > t.py <<'P'
+          import re, crawl
+          b = "https://www.geeksidecards.com/"
+          c = crawl.Client({"url": b})
+          print(c.robots)
+          for u in ("collections/magic-the-gathering-kapali-urunler", "collections/magic-the-gathering-kapali-urunler?page=1", "collections/magic-the-gathering-kapali-urunler?page=2", "collections/magic-the-gathering-kapali-urunler?page=3", "collections/magic-the-gathering-1", "collections/pokemon-tcg-kapali-urunler?page=1", "collections/pokemon-tcg-kapali-urunler?page=2", "collections/pokemon-tcg-kapali-urunler?page=3", "sitemap.xml"):
+              try:
+                  h = c.get(b + u)
+                  l = list(dict.fromkeys(re.findall(r'href="[^"]*/products/([^"?#]+)', h)))
+                  print("##", u, len(h), len(l), [x[:45] for x in l][:50])
+                  print("   ", sorted(set(re.findall(r'href="([^"]*(?:page=|collections/m)[^"]*)', h)))[:25], re.findall(r"<loc>([^<]*)", h)[:12])
+              except Exception as e: print("##", u, repr(e))
+          P
+          python t.py
