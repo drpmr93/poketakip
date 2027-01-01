@@ -91,9 +91,9 @@ def number(v):
 
 
 def item(name, price, stock, url, image=None, preorder=False):
-    # image bilerek kaydedilmez: sitede mağaza fotoğrafı yerine özgün çizimler kullanılır
+    img = urllib.parse.urljoin(url, image) if isinstance(image, str) and image else None
     return {"name": re.sub(r"\s+", " ", html.unescape(html.unescape(str(name)))).strip(), "price": number(price),
-            "stock": stock, "preorder": preorder, "url": url}
+            "stock": stock, "preorder": preorder, "url": url, "image": img}
 
 
 # ---------- hazır ürün listesi sunan altyapılar ----------
@@ -410,9 +410,6 @@ def main():
         print(f"{s['name']:24}{s['status']:9}{s['method'] or '-':12}{len(p):5} ürün {sum(x['stock'] is True for x in p):5} stokta "
               f"{sum(x['price'] is None for x in p):4} fiyatsız {s['detail'] or ''}")
     path.parent.mkdir(exist_ok=True)
-    for x in data:
-        for p in x["products"]:
-            p.pop("image", None)
     path.write_text(json.dumps({"generated": now(), "shops": data}, ensure_ascii=False, separators=(",", ":")), "utf-8")
     if all(s["status"] != "ok" for s in data):
         sys.exit("Hiçbir mağaza okunamadı")
