@@ -76,7 +76,7 @@ def sets_in(n):
 def group(n, typ, lang):
     """Yalnızca güvenle eşleşen standart ürünler için anahtar döndürür."""
     found = sets_in(n)
-    if len(found) != 1 or re.search(r"\bcase\b|omega|sleeved|\b[2-9][- ]?(pack|paket)|\+|hasarli|damaged|premium edition", n):
+    if len(found) != 1 or re.search(r"\bcase\b|omega|sleeved|\b[2-9][- ]?(pack|paket)|\+|hasarli|yirtik|ezik|damaged|premium edition|secret lair bundle", n):
         return None
     name, extra = found[0], ""
     if typ == "Commander Destesi":

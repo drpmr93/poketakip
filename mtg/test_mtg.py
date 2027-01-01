@@ -26,6 +26,7 @@ class Test(unittest.TestCase):
         self.assertNotEqual(g("MTG Marvel Super Heroes - Commander Deck (Avengers Assemble)"), g("MTG Marvel Super Heroes - Commander Deck Collector Edition (Avengers Assemble)"))
         self.assertIsNone(g("MTG: Marvel Superheroes Commander Desteleri"))
         self.assertIsNone(g("Final Fantasy Booster Pack"))
+        self.assertIsNone(g("MTG Reality Fracture - Bundle {Yırtık Kutu}"))
 
     def test_elenenler(self):
         for n in ("Anger - 210 - The Lord of the Rings: Tales of Middle-earth Commander Decks", "Magic Broom 45/204 - Into the Inklands",
