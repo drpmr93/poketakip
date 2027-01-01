@@ -5,7 +5,9 @@ Sayfa okuma, robots.txt ve hız kuralları crawl.py'den gelir; burada yalnızca 
 Pokémon taramasından ayrı çalışır, birindeki sorun diğerini etkilemez."""
 import html
 import json
+import re
 import sys
+import urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -20,14 +22,20 @@ SHOPS = {}
 sitemap_urls = crawl.from_sitemap
 
 
-def cumulative(c, seeds, link):
-    """Her sayfası öncekilerin ürünlerini de yineleyen mağazalar: yinelenenler menü bağlantısı sanılıp elenmez."""
-    urls = {}
-    for n in range(1, 41):
-        found = crawl.from_listing(c, [seeds[0].replace("{page}", str(n))], link)
-        if c.late() or not set(found) - set(urls):
+def next_links(c, seeds, link):
+    """Sayfa numarası yerine "sonraki" bağlantısı kullanan mağazalar."""
+    urls, page, seen = {}, seeds[0], set()
+    while page and page not in seen and len(seen) < 40 and not c.late():
+        seen.add(page)
+        text = c.get(page)
+        for href in re.findall(r"""<a\b[^>]*?href=["']([^"'#?]+)""", text, re.I):
+            u = urllib.parse.urljoin(page, html.unescape(href))
+            if u.startswith(c.base + "/") and re.search(link or ".", u):
+                urls[u] = 1
+        m = re.search(r"""href=["']([^"']*direction=next[^"']*)""", text)
+        page = m and urllib.parse.urljoin(page, html.unescape(m[1]))
+        if page and not page.startswith(c.base + "/"):
             break
-        urls.update(dict.fromkeys(found))
     return list(urls)
 
 
@@ -40,7 +48,7 @@ def product_urls(c, _):
             error = e
     if shop.get("categories"):
         for cat in shop["categories"]:  # ayrı ayrı: iki kategoride birden bulunan ürün menü bağlantısı sanılmasın
-            urls += (cumulative if shop.get("cumulative") else crawl.from_listing)(c, [cat], shop.get("link"))
+            urls += (next_links if shop.get("next_links") else crawl.from_listing)(c, [cat], shop.get("link"))
     elif error:
         raise error
     return [u for u in dict.fromkeys(urls) if "/account" not in u]

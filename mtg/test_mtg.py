@@ -36,6 +36,14 @@ class Test(unittest.TestCase):
         for n in ("The Hobbit Play Booster Pack", "Magic Commander Masters", "MTG Star Trek - Pre-Release Kit", "MTG Secret Lair X - Dune: Balance of Power (Non-Foil Edition)"):
             self.assertFalse(s.NotSealed.search(n), n)
 
+    def test_sonraki_baglantisi(self):
+        import tara
+        class C:
+            base = "https://x.test"
+            late = staticmethod(lambda: False)
+            get = staticmethod(lambda u: '<a href="/products/mtg-b">' if "cursor" in u else '<a class="k" href="/products/mtg-a"><a href="/c?direction=next&amp;cursor=1">')
+        self.assertEqual(tara.next_links(C, ["https://x.test/c"], "/products/mtg-"), ["https://x.test/products/mtg-a", "https://x.test/products/mtg-b"])
+
 
 if __name__ == "__main__":
     unittest.main()
