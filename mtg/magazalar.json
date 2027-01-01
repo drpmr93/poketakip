@@ -8,7 +8,7 @@
   {"name": "Slab and Pack", "url": "https://slabandpack.com"},
   {"name": "PHD Collectibles", "url": "https://www.phdcollectibles.com", "categories": ["https://www.phdcollectibles.com/kategori/magic-the-gathering?page={page}"], "link": "/urun/"},
   {"name": "Start Oyun", "url": "https://startcollectible.com"},
-  {"name": "Geekside Cards", "url": "https://www.geeksidecards.com", "categories": ["https://www.geeksidecards.com/collections/magic-the-gathering-kapali-urunler?page={page}", "https://www.geeksidecards.com/collections/magic-the-gathering-1?page={page}"], "link": "/products/", "only_magic": true, "no_sitemap": true},
+  {"name": "Geekside Cards", "url": "https://www.geeksidecards.com", "categories": ["https://www.geeksidecards.com/collections/magic-the-gathering-kapali-urunler?page={page}", "https://www.geeksidecards.com/collections/magic-the-gathering-1?page={page}"], "link": "/products/mtg-", "only_magic": true, "no_sitemap": true},
   {"name": "Keeperz", "url": "https://keeperz.co", "categories": ["https://keeperz.co/magic-the-gathering?page={page}", "https://keeperz.co/magic-the-gathering-3?page={page}"]},
   {"name": "Rakundan", "url": "https://rakundan.com", "categories": ["https://rakundan.com/magic-the-gathering?page={page}"]},
   {"name": "Gameland", "url": "https://www.gameland.com.tr"},
