@@ -16,16 +16,41 @@
 <style>
 :root{--bg:#f7f4f2;--card:#fff;--fg:#26191a;--mut:#6d5f5f;--line:#e6dedb;--ink:#b3261e;--sun:#ffd23f;--ok:#0b7a4b;--okbg:#e0f5ea;--no:#6d5f5f;--nobg:#eeeae8;--sel:#b3261e;--selfg:#fff;--link:#b3261e;--hsub:#ffe3df;--onsun:#26191a}
 @media(prefers-color-scheme:dark){:root{--bg:#171112;--card:#231b1c;--fg:#f7efee;--mut:#b5a6a5;--line:#3b2f30;--ink:#8c1d17;--ok:#6fe0ab;--okbg:#113527;--no:#b5a6a5;--nobg:#342a2b;--sel:#ffd23f;--selfg:#26191a;--link:#ffb4ab}}
-/* Magic sekmesi: gece mavisi ve bakır */
-:root[data-game=mtg]{--bg:#f1f4f9;--fg:#141c2e;--mut:#55617a;--line:#d9e0ec;--ink:#1c2c56;--sun:#f0a860;--no:#55617a;--nobg:#e5eaf3;--sel:#1c2c56;--link:#2a4a94;--hsub:#d3ddf2;--onsun:#141c2e}
-@media(prefers-color-scheme:dark){:root[data-game=mtg]{--bg:#0d121d;--card:#171f2f;--fg:#edf1f9;--mut:#a3afc6;--line:#2b364c;--ink:#203468;--no:#a3afc6;--nobg:#252f44;--sel:#f0a860;--selfg:#141c2e;--link:#a9c3ff}}
+/* Magic sekmesi her zaman gecedir */
+:root[data-game=mtg]{color-scheme:dark;--bg:#0b0d1f;--card:#15193a;--fg:#f0effa;--mut:#adb3d6;--line:#2d3265;--ink:#15133a;--sun:#f2b866;--ok:#6fe0ab;--okbg:#10392f;--no:#adb3d6;--nobg:#252a52;--sel:#f2b866;--selfg:#15133a;--link:#beb8ff;--hsub:#d3d3f2;--onsun:#15133a}
+:root{--hill1:#dbe8cd;--hill2:#c3dab2;--hill3:#a5c794;--blade:#8ab579;--critter:#8d7468;--cloud:#fff;--deco:#b3261e}
+@media(prefers-color-scheme:dark){:root{--hill1:#1b211a;--hill2:#1f2a1f;--hill3:#253626;--blade:#2f4630;--critter:#54443e;--cloud:#2a2021;--deco:#ffb4ab}}
+/* Arka plan sahneleri: özgün çizimler, tıklanmaz, okumayı bölmez */
+.scene{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.scene svg,.hdeco svg{position:absolute;display:block}
+.hdeco{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+[data-game=mtg] .scene{background:radial-gradient(60vw 50vh at 8% 30%,#3a1f7a66,transparent 70%),radial-gradient(55vw 55vh at 95% 55%,#0f5c7a55,transparent 70%),radial-gradient(70vw 40vh at 50% 105%,#5a2a8055,transparent 70%),linear-gradient(#0b0d1f,#10102c)}
+[data-game=mtg] header{background:radial-gradient(420px 260px at 82% 40%,#5b36b8aa,transparent 70%),radial-gradient(380px 220px at 12% 110%,#12708a77,transparent 70%),linear-gradient(100deg,#15133a,#231a57);box-shadow:0 6px 40px #f2b86626}
+[data-game=mtg] .item:hover,[data-game=mtg] .group:hover{border-color:#f2b86699;box-shadow:0 0 28px #8b6bff33}
+.sky{width:100%;height:100%}.land{left:0;bottom:0;width:100%;height:230px}
+.ring{width:min(820px,150vw);height:min(820px,150vw);left:50%;top:54%;translate:-50% -50%;opacity:.2}
+.hdeco .ring{width:330px;height:330px;left:auto;right:-20px;top:50%;translate:0 -50%;opacity:.5}
+.spin{transform-origin:0 0;animation:spin 240s linear infinite}.spin.rev{animation-duration:170s;animation-direction:reverse}
+.tw{animation:tw 5s ease-in-out infinite alternate}.tw.b{animation-delay:-2s;animation-duration:7s}.tw.c{animation-delay:-4s;animation-duration:9s}
+.mote{position:absolute;bottom:-12px;border-radius:50%;background:#ffd79a;box-shadow:0 0 10px 3px #f2b86688;opacity:0;animation:rise linear infinite}
+.drift{animation:drift 90s ease-in-out infinite alternate}.drift.b{animation-duration:130s;animation-direction:alternate-reverse}
+.leafy{position:absolute;top:-30px;width:18px;height:18px;opacity:0;animation:fall linear infinite}
+.blink{transform-box:fill-box;transform-origin:center;animation:blink 6s infinite}
+.peek{animation:peek 14s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes tw{from{opacity:.25}to{opacity:1}}
+@keyframes rise{0%{opacity:0;transform:translate(0,0)}15%{opacity:.75}80%{opacity:.4}100%{opacity:0;transform:translate(40px,-95vh)}}
+@keyframes drift{from{transform:translateX(-50px)}to{transform:translateX(70px)}}
+@keyframes fall{0%{opacity:0;transform:translate(0,0) rotate(0)}10%{opacity:.5}85%{opacity:.4}100%{opacity:0;transform:translate(-160px,100vh) rotate(420deg)}}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+@keyframes peek{0%,12%,88%,100%{transform:translateY(48px)}25%,75%{transform:translateY(0)}}
 *{box-sizing:border-box}
-body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--fg);transition:background-color .25s}
+body{margin:0;position:relative;z-index:0;min-height:100vh;font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--fg)}html{background:var(--bg);transition:background-color .25s}
 .wrap{max-width:1180px;margin:0 auto;padding:0 16px}
 a{color:inherit}button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--sun);outline-offset:2px}
-header{background:var(--ink);color:#fff;padding:22px 0 0;border-bottom:4px solid var(--sun);transition:background-color .25s}
-header .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px}
+header{position:relative;background:var(--ink);color:#fff;padding:22px 0 0;border-bottom:4px solid var(--sun);transition:background-color .25s}
+header .wrap{position:relative;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px}
 h1{margin:0;font-size:30px;letter-spacing:-.03em}h1 i{font-style:normal;color:var(--sun)}
 .brand{display:flex;align-items:center;gap:12px}.brand svg{flex:none}header p{margin:4px 0 0;color:var(--hsub)}
 .stats{display:flex;gap:26px;margin:0}.stats div{display:flex;flex-direction:column-reverse}
@@ -34,7 +59,7 @@ header nav{display:flex;gap:6px;margin-top:4px;flex-basis:100%}
 header nav button{border:0;background:#ffffff1f;color:#fff;font-weight:650;font-size:16px;padding:11px 22px;border-radius:12px 12px 0 0;cursor:pointer;min-height:46px}
 header nav button:hover{background:#ffffff33}
 header nav button[aria-pressed=true]{background:var(--sun);color:var(--onsun)}
-.tools{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0 10px;border-bottom:1px solid var(--line)}
+.tools{position:sticky;top:8px;z-index:5;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(8px);padding:12px 12px 10px;margin:10px -12px 0;border:1px solid var(--line);border-radius:16px}
 .bar{display:flex;gap:8px;flex-wrap:wrap}
 input[type=search],select{height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);min-width:0}
 input[type=search]{flex:3 1 260px}select{flex:1 1 140px}
@@ -71,14 +96,15 @@ h2{font-size:20px;margin:40px 0 10px}
 #shops{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;list-style:none;padding:0;margin:0}
 #shops li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 13px}#shops a{display:block;text-decoration:none;font-weight:600}#shops a.gl{font-weight:400;font-size:13px;color:var(--link);text-decoration:underline;padding:8px 0 2px}
 #shops li:hover{border-color:var(--link)}#shops span{display:block;font-weight:400}
-footer{margin:36px 0 40px;color:var(--mut);font-size:13px;max-width:75ch}
-@media(max-width:640px){header nav button{flex:1;padding:11px 8px}.tools{position:static}input[type=search]{flex-basis:100%}select{flex:1 1 45%}.grid.cmp{grid-template-columns:1fr}
+footer{margin:36px 0 210px;color:var(--mut);font-size:13px;max-width:75ch}
+@media(max-width:640px){header nav button{flex:1;padding:11px 8px}.tools{position:static;background:none;backdrop-filter:none;border:0;padding:0;margin-inline:0}.land{height:170px}.ring{opacity:.15}footer{margin-bottom:170px}.hdeco .ring{opacity:.5;width:260px;height:260px;right:-60px;top:36%}input[type=search]{flex-basis:100%}select{flex:1 1 45%}.grid.cmp{grid-template-columns:1fr}
 .grid:not(.cmp){grid-template-columns:1fr 1fr;gap:10px}.pic{height:140px}.body{padding:10px}.price{font-size:18px}.price s{display:block;margin:0}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.mote,.leafy{display:none}.peek{transform:none}}
 </style>
 </head>
 <body>
-<header><div class="wrap">
+<div class="scene" id="scene" aria-hidden="true"></div>
+<header><div class="hdeco" id="hdeco" aria-hidden="true"></div><div class="wrap">
   <div class="brand"><svg viewBox="8 2 48 60" width="51" height="64" aria-hidden="true"><path fill="var(--sun)" d="M14 8l3 3 3-3 3 3 3-3 3 3 3-3 3 3 3-3 3 3 3-3 3 3 3-3v48l-3-3-3 3-3-3-3 3-3-3-3 3-3-3-3 3-3-3-3 3-3-3-3 3Z"/><path d="M14 16.500H50M14 47.500H50" stroke="var(--ink)" stroke-width="2"/><path d="M23 32.500 29.500 39 42 25.500" fill="none" stroke="var(--ink)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><div><h1>Kart<i>kaça</i></h1><p>Kart fiyatları tek sayfada</p></div></div>
   <dl class="stats"><div><dt>mağaza</dt><dd id="nShops">–</dd></div><div><dt>ürün</dt><dd id="nItems">–</dd></div><div><dt>stokta</dt><dd id="nStock">–</dd></div></dl>
   <nav id="games" aria-label="Oyun"><button type="button" data-g="pokemon">Pokémon</button><button type="button" data-g="mtg">Magic</button></nav>
@@ -188,6 +214,47 @@ for (const b of $('tabs').children) b.onclick = () => { view = b.dataset.v; if (
 $('more').onclick = () => { limit += 48; draw(); };
 for (const id of ['q', 'lang', 'shop', 'sort', 'stock', 'drop']) $(id).addEventListener('input', reset);
 
+// ---------- arka plan sahneleri (tümü özgün çizim; resmi karakter, simge veya logo içermez) ----------
+const rnd = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const range = (n, f) => Array.from({length: n}, (_, i) => f(i)).join('');
+const svg = (cls, box, body, more = '') => `<svg class="${cls}" viewBox="${box}" ${more}>${body}</svg>`;
+function magicRing() {
+  const at = (r, a) => [r * Math.sin(a), -r * Math.cos(a)].map(v => v.toFixed(1)).join(' '), T = Math.PI * 2;
+  const runes = ['M0-7V7M0-7L5-2M0 1L5 5', 'M-4-7V7M4-7V7M-4-2L4 3', 'M-5 7L0-7L5 7M-3 2H3', 'M0-7L5 0L0 7L-5 0Z', 'M-4-7L4 0L-4 7M4-7V-3', 'M0-7V7M-5-3L0 2L5-3', 'M-4 7V-4L4 4V-7', 'M-5-6H5M0-6V7M-4 3L0 7L4 3'];
+  return `<g fill="none" stroke="#f2b866" stroke-width="1"><g class="spin"><circle r="194"/><circle r="186"/><circle r="150"/>${range(84, i => `<path d="M${at(186, T * i / 84)}L${at(i % 7 ? 181 : 174, T * i / 84)}"/>`)}
+    ${range(21, i => `<path stroke-width="1.5" d="${runes[i * 5 % 8]}" transform="rotate(${i * 360 / 21 + 8.5}) translate(0 -163)"/>`)}</g>
+    <g class="spin rev" stroke="#c9b8ff"><path d="M${Array.from({length: 7}, (_, i) => at(144, T * i * 3 / 7)).join('L')}Z"/><path d="M${Array.from({length: 7}, (_, i) => at(144, T * i * 2 / 7)).join('L')}Z" opacity=".5"/><circle r="62"/><circle r="56"/>
+    ${range(7, i => `<circle r="7" fill="#15133a" transform="translate(${at(144, T * i / 7)})"/><circle r="2.500" fill="#f2b866" transform="translate(${at(144, T * i / 7)})"/>`)}</g>
+    <path d="M14-34A36 36 0 1 0 34 14A30 30 0 0 1 14-34Z" stroke-width="1.500"/></g>`;
+}
+function magicScene() {
+  const r = rnd(77), ring = magicRing();
+  const stars = ['tw', 'tw b', 'tw c'].map(c => `<g class="${c}" fill="#fff">${range(34, () => `<circle cx="${(r() * 1600).toFixed()}" cy="${(r() * 1000).toFixed()}" r="${(.5 + r() * 1.3).toFixed(1)}"/>`)}</g>`).join('')
+    + range(7, () => `<path class="tw" fill="#ffe2b3" transform="translate(${(r() * 1600).toFixed()} ${(r() * 700).toFixed()})" d="M0-9Q1-1 9 0Q1 1 0 9Q-1 1-9 0Q-1-1 0-9Z"/>`);
+  const windows = [[956, 92], [956, 112], [992, 128], [920, 138], [956, 150], [372, 142], [372, 162]];
+  const land = `<path fill="#1b1a4a" d="M0 170L110 96L190 150L300 60L420 160L540 104L660 168L800 82L930 166L1060 110L1180 160L1320 70L1450 156L1600 90V230H0Z"/>
+    <path fill="#12123a" d="M0 200L150 150L340 198L352 190V128L372 96L392 128V190L560 168L760 205L900 180V130L920 104L940 126V74L956 36L972 74V118L992 92L1012 120V190L1200 156L1420 180L1600 160V230H0Z"/>
+    <g class="tw b" fill="#ffcf85">${windows.map(([x, y]) => `<rect x="${x - 2}" y="${y}" width="4" height="8" rx="2"/>`).join('')}</g><path fill="#0b0c26" d="M0 214Q400 190 800 212T1600 206V230H0Z"/>`;
+  const motes = range(16, i => { const s = (2 + r() * 3).toFixed(1); return `<i class="mote" style="left:${(r() * 100).toFixed()}%;width:${s}px;height:${s}px;animation-duration:${(16 + r() * 18).toFixed()}s;animation-delay:-${(r() * 30).toFixed()}s"></i>`; });
+  return [svg('sky', '0 0 1600 1000', stars, 'preserveAspectRatio="xMidYMid slice"') + svg('ring', '-200 -200 400 400', ring) + svg('land', '0 0 1600 230', land, 'preserveAspectRatio="xMidYMax slice"') + motes,
+    svg('ring', '-200 -200 400 400', ring) + svg('sky', '0 0 1600 300', stars, 'preserveAspectRatio="xMidYMid slice" opacity=".7"')];
+}
+function wildScene() {
+  const r = rnd(41);
+  const icons = ['M12 2c1 5 6 7 6 13a6 6 0 0 1-12 0c0-3 2-4 2-7 2 1 3 2 3 4 1-3 1-6 1-10Z', 'M12 2C8 8 5 11 5 15a7 7 0 0 0 14 0c0-4-3-7-7-13Z', 'M4 21C2 9 9 3 21 3c0 12-7 18-15 15Z', 'M14 2 5 14h6l-2 8 10-13h-6Z', 'M12 2Q13 11 22 12Q13 13 12 22Q11 13 2 12Q11 11 12 2Z', 'M15 3a9 9 0 1 0 6 13A9 9 0 0 1 15 3Z', 'M3 20 10 6l4 7 2-3 5 10Z'];
+  const field = (w, h, n, o) => `<g fill="var(--deco)" opacity="${o}">${range(n, i => `<path d="${icons[i % 7]}" transform="translate(${((i % 8 + .2 + r() * .6) * w / 8).toFixed()} ${((Math.floor(i / 8) + .1 + r() * .6) * h / Math.ceil(n / 8)).toFixed()}) rotate(${(r() * 50 - 25).toFixed()} 12 12) scale(${(1.1 + r() * .9).toFixed(1)})"/>`)}</g>`;
+  const cloud = 'M0 40a20 20 0 0 1 22-28a30 30 0 0 1 56-2a24 24 0 0 1 38 14a16 16 0 0 1 2 32H14A18 18 0 0 1 0 40Z';
+  const blades = (y, n, h, c) => `<path fill="${c}" d="${range(n, i => { const x = (i + r() * .6) * 1600 / n, k = h * (.55 + r() * .6), d = r() * 16 - 8; return `M${x.toFixed()} ${y}Q${(x + 2).toFixed()} ${(y - k * .6).toFixed()} ${(x + 6 + d).toFixed()} ${(y - k).toFixed()}Q${(x + 10).toFixed()} ${(y - k * .5).toFixed()} ${(x + 13).toFixed()} ${y}Z`; })}"/>`;
+  const critter = (x, s) => `<g transform="translate(${x} 170) scale(${s})"><g class="peek"><path fill="var(--critter)" d="M-32 60C-38 20-34 2-26-6C-32-20-22-30-12-16Q0-20 12-16C22-30 32-20 26-6C34 2 38 20 32 60Z"/><path d="M0-17Q-2-32 8-36Q10-24 0-17Z" fill="var(--blade)"/><g class="blink" fill="#fff"><ellipse cx="-12" cy="6" rx="7" ry="8"/><ellipse cx="12" cy="6" rx="7" ry="8"/><circle cx="-10" cy="7" r="4" fill="#26191a"/><circle cx="14" cy="7" r="4" fill="#26191a"/></g><path d="M-4 17Q0 21 4 17" fill="none" stroke="#26191a" stroke-width="2" stroke-linecap="round"/></g></g>`;
+  const land = `<path fill="var(--hill1)" d="M0 120Q220 20 460 110T900 90T1300 100T1600 70V230H0Z"/><path fill="var(--hill2)" d="M0 165Q260 90 560 150T1120 140T1600 130V230H0Z"/>${critter(790, 1)}${critter(1330, .7)}
+    <path fill="var(--hill3)" d="M0 205Q400 180 800 200T1600 195V230H0Z"/>${blades(214, 120, 44, 'var(--hill3)')}${blades(232, 150, 40, 'var(--blade)')}`;
+  const sky = `<g fill="var(--cloud)" opacity=".85"><g class="drift"><path d="${cloud}" transform="translate(90 250) scale(1.6)"/><path d="${cloud}" transform="translate(1290 430) scale(1.9)"/></g><g class="drift b"><path d="${cloud}" transform="translate(1180 210) scale(1.1)"/><path d="${cloud}" transform="translate(30 620) scale(1.3)"/></g></g>${field(1600, 900, 32, .055)}`;
+  const leaves = range(7, () => `<svg class="leafy" viewBox="0 0 24 24" style="left:${(10 + r() * 90).toFixed()}%;animation-duration:${(22 + r() * 16).toFixed()}s;animation-delay:-${(r() * 35).toFixed()}s"><path fill="var(--blade)" d="${icons[2]}"/></svg>`);
+  return [svg('sky', '0 0 1600 1000', sky, 'preserveAspectRatio="xMidYMid slice"') + svg('land', '0 0 1600 230', land, 'preserveAspectRatio="xMidYMax slice"') + leaves,
+    svg('sky', '0 0 1200 200', field(1200, 200, 16, 1).replace('var(--deco)', '#fff').replace('opacity="1"', 'opacity=".09"'), 'preserveAspectRatio="xMidYMid slice"')];
+}
+const SCENES = {pokemon: wildScene, mtg: magicScene};
+
 const cache = {};
 const load = g => cache[g] ||= fetch(GAMES[g].file, {cache: 'no-cache'}).then(r => { if (!r.ok) throw 0; return r.json(); }).catch(e => { delete cache[g]; throw e; });
 const fill = (id, names) => $(id).replaceChildren($(id).options[0], ...names.map(n => el('option', '', n)));
@@ -195,6 +262,7 @@ const fill = (id, names) => $(id).replaceChildren($(id).options[0], ...names.map
 async function show(g, params) {
   game = g; G = GAMES[g]; items = []; type = G.types[0]; limit = 48;
   document.documentElement.dataset.game = g;
+  [$('scene').innerHTML, $('hdeco').innerHTML] = SCENES[g]();
   document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--ink').trim();
   for (const b of $('games').children) b.setAttribute('aria-pressed', b.dataset.g === g);
   $('q').placeholder = G.hint;
