@@ -4,29 +4,36 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kartkaça – kart fiyatları tek sayfada</title>
-<meta name="description" content="Türkiye'deki Pokémon TCG mağazalarının fiyat ve stoklarını tek sayfada karşılaştırın.">
+<meta name="description" content="Türkiye'deki mağazaların Pokémon ve Magic: The Gathering ürün fiyatlarını ve stoklarını tek sayfada karşılaştırın.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#b3261e">
 <link rel="icon" type="image/svg+xml" href="logo.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta property="og:title" content="Kartkaça">
-<meta property="og:description" content="Türkiye'deki Pokémon TCG mağazalarının fiyat ve stokları tek sayfada.">
+<meta property="og:description" content="Türkiye'deki mağazaların Pokémon ve Magic fiyatları ve stokları tek sayfada.">
 <meta property="og:image" content="https://drpmr93.github.io/poketakip/paylasim.png?v=2">
 <meta name="twitter:card" content="summary_large_image">
 <style>
-:root{--bg:#f7f4f2;--card:#fff;--fg:#26191a;--mut:#6d5f5f;--line:#e6dedb;--ink:#b3261e;--sun:#ffd23f;--ok:#0b7a4b;--okbg:#e0f5ea;--no:#6d5f5f;--nobg:#eeeae8;--sel:#b3261e;--selfg:#fff;--link:#b3261e}
+:root{--bg:#f7f4f2;--card:#fff;--fg:#26191a;--mut:#6d5f5f;--line:#e6dedb;--ink:#b3261e;--sun:#ffd23f;--ok:#0b7a4b;--okbg:#e0f5ea;--no:#6d5f5f;--nobg:#eeeae8;--sel:#b3261e;--selfg:#fff;--link:#b3261e;--hsub:#ffe3df;--onsun:#26191a}
 @media(prefers-color-scheme:dark){:root{--bg:#171112;--card:#231b1c;--fg:#f7efee;--mut:#b5a6a5;--line:#3b2f30;--ink:#8c1d17;--ok:#6fe0ab;--okbg:#113527;--no:#b5a6a5;--nobg:#342a2b;--sel:#ffd23f;--selfg:#26191a;--link:#ffb4ab}}
+/* Magic sekmesi: gece mavisi ve bakır */
+:root[data-game=mtg]{--bg:#f1f4f9;--fg:#141c2e;--mut:#55617a;--line:#d9e0ec;--ink:#1c2c56;--sun:#f0a860;--no:#55617a;--nobg:#e5eaf3;--sel:#1c2c56;--link:#2a4a94;--hsub:#d3ddf2;--onsun:#141c2e}
+@media(prefers-color-scheme:dark){:root[data-game=mtg]{--bg:#0d121d;--card:#171f2f;--fg:#edf1f9;--mut:#a3afc6;--line:#2b364c;--ink:#203468;--no:#a3afc6;--nobg:#252f44;--sel:#f0a860;--selfg:#141c2e;--link:#a9c3ff}}
 *{box-sizing:border-box}
-body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--fg)}
+body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--fg);transition:background-color .25s}
 .wrap{max-width:1180px;margin:0 auto;padding:0 16px}
 a{color:inherit}button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--sun);outline-offset:2px}
-header{background:var(--ink);color:#fff;padding:26px 0 22px;border-bottom:4px solid var(--sun)}
+header{background:var(--ink);color:#fff;padding:22px 0 0;border-bottom:4px solid var(--sun);transition:background-color .25s}
 header .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px}
 h1{margin:0;font-size:30px;letter-spacing:-.03em}h1 i{font-style:normal;color:var(--sun)}
-.brand{display:flex;align-items:center;gap:12px}.brand img{flex:none}header p{margin:4px 0 0;color:#ffe3df}
+.brand{display:flex;align-items:center;gap:12px}.brand svg{flex:none}header p{margin:4px 0 0;color:var(--hsub)}
 .stats{display:flex;gap:26px;margin:0}.stats div{display:flex;flex-direction:column-reverse}
-.stats dd{margin:0;font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}.stats dt{color:#ffe3df;font-size:13px}
+.stats dd{margin:0;font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}.stats dt{color:var(--hsub);font-size:13px}
+header nav{display:flex;gap:6px;margin-top:4px;flex-basis:100%}
+header nav button{border:0;background:#ffffff1f;color:#fff;font-weight:650;font-size:16px;padding:11px 22px;border-radius:12px 12px 0 0;cursor:pointer;min-height:46px}
+header nav button:hover{background:#ffffff33}
+header nav button[aria-pressed=true]{background:var(--sun);color:var(--onsun)}
 .tools{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0 10px;border-bottom:1px solid var(--line)}
 .bar{display:flex;gap:8px;flex-wrap:wrap}
 input[type=search],select{height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);min-width:0}
@@ -51,7 +58,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--link)}
 .name{font-weight:600;flex:1;overflow-wrap:anywhere}.sm{color:var(--mut);font-size:13px}
 .price{font-size:21px;font-weight:700;font-variant-numeric:tabular-nums}.price s{font-size:14px;font-weight:400;color:var(--mut);margin-left:6px}
 .tags{display:flex;gap:5px;flex-wrap:wrap}.tag{font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mut)}
-.in{background:var(--okbg);color:var(--ok);border-color:transparent}.out{background:var(--nobg);color:var(--no);border-color:transparent}.hot{background:var(--sun);color:#26191a;border-color:transparent}
+.in{background:var(--okbg);color:var(--ok);border-color:transparent}.out{background:var(--nobg);color:var(--no);border-color:transparent}.hot{background:var(--sun);color:var(--onsun);border-color:transparent}
 .gh{display:flex;gap:12px;padding:13px;align-items:center}.gh .pic{width:84px;height:84px;flex:none;border:1px solid var(--line);border-radius:10px;padding:5px;text-align:center}
 .gh h3{margin:0 0 3px;font-size:16px;line-height:1.3}
 .group ul{list-style:none;margin:0;padding:0}.group li{border-top:1px solid var(--line)}
@@ -65,22 +72,23 @@ h2{font-size:20px;margin:40px 0 10px}
 #shops li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 13px}#shops a{display:block;text-decoration:none;font-weight:600}#shops a.gl{font-weight:400;font-size:13px;color:var(--link);text-decoration:underline;padding:8px 0 2px}
 #shops li:hover{border-color:var(--link)}#shops span{display:block;font-weight:400}
 footer{margin:36px 0 40px;color:var(--mut);font-size:13px;max-width:75ch}
-@media(max-width:640px){.tools{position:static}input[type=search]{flex-basis:100%}select{flex:1 1 45%}.grid.cmp{grid-template-columns:1fr}
+@media(max-width:640px){header nav button{flex:1;padding:11px 8px}.tools{position:static}input[type=search]{flex-basis:100%}select{flex:1 1 45%}.grid.cmp{grid-template-columns:1fr}
 .grid:not(.cmp){grid-template-columns:1fr 1fr;gap:10px}.pic{height:140px}.body{padding:10px}.price{font-size:18px}.price s{display:block;margin:0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <header><div class="wrap">
-  <div class="brand"><img src="logo-mark.svg" alt="" width="51" height="64"><div><h1>Kart<i>kaça</i></h1><p>Kart fiyatları tek sayfada</p></div></div>
+  <div class="brand"><svg viewBox="8 2 48 60" width="51" height="64" aria-hidden="true"><path fill="var(--sun)" d="M14 8l3 3 3-3 3 3 3-3 3 3 3-3 3 3 3-3 3 3 3-3 3 3 3-3v48l-3-3-3 3-3-3-3 3-3-3-3 3-3-3-3 3-3-3-3 3-3-3-3 3Z"/><path d="M14 16.500H50M14 47.500H50" stroke="var(--ink)" stroke-width="2"/><path d="M23 32.500 29.500 39 42 25.500" fill="none" stroke="var(--ink)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><div><h1>Kart<i>kaça</i></h1><p>Kart fiyatları tek sayfada</p></div></div>
   <dl class="stats"><div><dt>mağaza</dt><dd id="nShops">–</dd></div><div><dt>ürün</dt><dd id="nItems">–</dd></div><div><dt>stokta</dt><dd id="nStock">–</dd></div></dl>
+  <nav id="games" aria-label="Oyun"><button type="button" data-g="pokemon">Pokémon</button><button type="button" data-g="mtg">Magic</button></nav>
 </div></header>
 <main class="wrap">
   <div class="tabs" id="tabs"><button type="button" data-v="cmp">Fiyat karşılaştır</button><button type="button" data-v="all">Tüm ürünler</button></div>
   <div class="tools">
     <div class="bar">
       <input type="search" id="q" placeholder="Ürün veya set ara, ör. prismatic etb" aria-label="Ürün ara">
-      <select id="lang" aria-label="Dil"><option value="">Tüm diller</option><option>İngilizce</option><option>Japonca</option><option>Korece</option><option>Çince</option><option>İtalyanca</option><option>Almanca</option><option>Fransızca</option></select>
+      <select id="lang" aria-label="Dil"><option value="">Tüm diller</option></select>
       <select id="shop" aria-label="Mağaza"><option value="">Tüm mağazalar</option></select>
       <select id="sort" aria-label="Sıralama"><option value="">Önerilen</option><option value="asc">En ucuz</option><option value="desc">En pahalı</option></select>
     </div>
@@ -91,7 +99,7 @@ footer{margin:36px 0 40px;color:var(--mut);font-size:13px;max-width:75ch}
   <button type="button" id="more" hidden>Daha fazla göster</button>
   <h2>Mağazalar</h2>
   <ul id="shops"></ul>
-  <footer id="foot">Fiyat ve stoklar otomatik toplanır, gecikmeli veya hatalı olabilir. Satın almadan önce mağazanın sayfasını kontrol edin. Karşılaştırmalar ürün adına göre otomatik eşleştirilir. Görseller mağazalara ve hak sahiplerine aittir. Kartkaça resmi bir Pokémon sitesi değildir ve satış yapmaz; The Pokémon Company, Nintendo veya listelenen mağazalarla bağlantılı değildir.</footer>
+  <footer><span id="scan"></span>Fiyat ve stoklar otomatik toplanır, gecikmeli veya hatalı olabilir. Satın almadan önce mağazanın sayfasını kontrol edin. Karşılaştırmalar ürün adına göre otomatik eşleştirilir. Görseller mağazalara ve hak sahiplerine aittir. Kartkaça satış yapmaz ve resmi bir Pokémon veya Magic: The Gathering sitesi değildir; The Pokémon Company, Nintendo, Wizards of the Coast veya listelenen mağazalarla bağlantılı değildir.</footer>
 </main>
 <script>
 const $ = id => document.getElementById(id);
@@ -102,13 +110,21 @@ const norm = s => s.toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u
 const tl = n => n == null ? 'Fiyat sitede' : n.toLocaleString('tr-TR', {minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2}) + ' ₺';
 const ago = d => { if (!d) return 'henüz alınamadı'; const m = Math.max(0, Math.round((Date.now() - new Date(d)) / 6e4)); return m < 60 ? m + ' dk önce' : m < 2880 ? Math.round(m / 60) + ' saat önce' : Math.round(m / 1440) + ' gün önce'; };
 const recent = d => d && Date.now() - new Date(d) < 3 * 864e5;
-const TYPES = ['Kapalı ürünler', 'Booster Box', 'Elite Trainer Box', 'Booster Bundle', 'Booster Pack', 'Blister', 'Tin', 'Koleksiyon kutusu', 'Tekli kart', 'Graded', 'Aksesuar', 'Diğer'];
-const LOOSE = new Set(['Tekli kart', 'Graded', 'Aksesuar', 'Diğer']);
-const ORDER = Object.fromEntries(TYPES.map((t, i) => [t, i]));
+const LANGS = ['İngilizce', 'Japonca', 'Korece', 'Çince', 'İtalyanca', 'Almanca', 'Fransızca', 'İspanyolca'];
+// Her oyunun kendi verisi ve türleri var; cmp: fiyat karşılaştırmada gösterilen türler.
+const GAMES = {
+  pokemon: {file: 'data.json', hint: 'Ürün veya set ara, ör. prismatic etb',
+    types: ['Kapalı ürünler', 'Booster Box', 'Elite Trainer Box', 'Booster Bundle', 'Booster Pack', 'Blister', 'Tin', 'Koleksiyon kutusu', 'Tekli kart', 'Graded', 'Aksesuar', 'Diğer'],
+    loose: ['Tekli kart', 'Graded', 'Aksesuar', 'Diğer'], cmp: ['Booster Box', 'Elite Trainer Box', 'Booster Bundle', 'Booster Pack']},
+  mtg: {file: 'mtg.json', hint: 'Ürün veya set ara, ör. hobbit collector',
+    types: ['Tüm kapalı ürünler', 'Play Booster Kutusu', 'Play Booster Paketi', 'Collector Booster Kutusu', 'Collector Booster Paketi', 'Commander Destesi', 'Bundle', 'Prerelease', 'Başlangıç Seti', 'Diğer Booster', 'Özel Kutu'],
+    loose: [], cmp: ['Play Booster Kutusu', 'Play Booster Paketi', 'Collector Booster Kutusu', 'Collector Booster Paketi', 'Commander Destesi', 'Bundle', 'Prerelease', 'Başlangıç Seti']},
+};
 // Google işletme kimlikleri (place ID). Puanlar Google kuralları gereği burada saklanmaz, bağlantıyla açılır.
 const GOOGLE = {'PokeTyphoons': 'ChIJOeavgFCvyhQRIA7vsIzmoKk', 'Card House': 'ChIJryUUCy63yhQRTqrCLrqerqI', 'Mega Collectable': 'ChIJ5YVPcsy7yhQRnssKDbHi6t0', 'VAULTR TCG': 'ChIJS9MhQoCFwxQRSsfaQcAfPE4', 'Start Oyun': 'ChIJGfQQZNVftRQR6O_H1p7adMs', 'CardStore': 'ChIJaw6CK1bHyhQRFpqtQBefM7Q', 'Gameland': 'ChIJOVRQoA5J0xQRRx8JUtM__fo', 'Lemon Cards': 'ChIJudNMXh_JyhQRSuUnT0ts4iQ', 'Goblin Store': 'ChIJebkFe2a4yhQRZHY0UhFK6c8'};
 const gmaps = n => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(n) + '&query_place_id=' + GOOGLE[n];
-let items = [], type = TYPES[0], view = 'cmp', limit = 48;
+let game = 'pokemon', G = GAMES.pokemon, items = [], type = G.types[0], view = 'cmp', limit = 48;
+const order = t => G.types.indexOf(t);
 
 const pic = src => {
   const box = el('div', 'pic', 'Görsel yok');
@@ -133,7 +149,7 @@ function groupCard([title, ps]) {
 }
 function match(p, words) {
   const hay = p.hay;
-  return words.every(w => hay.includes(w)) && (type === TYPES[0] ? !LOOSE.has(p.type) : p.type === type)
+  return words.every(w => hay.includes(w)) && (type === G.types[0] ? !G.loose.includes(p.type) : p.type === type)
     && (!$('lang').value || p.lang === $('lang').value) && (!$('stock').checked || p.stock === true)
     && (!$('drop').checked || recent(p.first) || cheaper(p));
 }
@@ -146,12 +162,12 @@ function draw() {
     for (const p of items) if (p.group && p.price && match(p, words)) m.set(p.group, [...(m.get(p.group) || []), p]);
     rows = [...m].map(([k, ps]) => { const best = new Map(); for (const p of ps.sort((a, b) => (a.stock === false) - (b.stock === false) || byPrice(a, b))) if (!best.has(p.shop)) best.set(p.shop, p); return [k, [...best.values()]]; })
       .filter(([, ps]) => ps.length > 1 && (!shop || ps.some(p => p.shop === shop)));
-    rows.sort(sort ? (a, b) => (a[1][0].price - b[1][0].price) * (sort === 'asc' ? 1 : -1) : (a, b) => b[1].length - a[1].length || ORDER[a[1][0].type] - ORDER[b[1][0].type] || a[0].localeCompare(b[0], 'tr'));
+    rows.sort(sort ? (a, b) => (a[1][0].price - b[1][0].price) * (sort === 'asc' ? 1 : -1) : (a, b) => b[1].length - a[1].length || order(a[1][0].type) - order(b[1][0].type) || a[0].localeCompare(b[0], 'tr'));
     make = groupCard; label = ' ürün birden çok mağazada';
   } else {
     rows = items.filter(p => (!shop || p.shop === shop) && match(p, words));
     rows.sort(sort === 'desc' ? (a, b) => (a.price == null) - (b.price == null) || b.price - a.price : sort ? byPrice
-      : (a, b) => (b.stock === true) - (a.stock === true) || ORDER[a.type] - ORDER[b.type] || a.name.localeCompare(b.name, 'tr'));
+      : (a, b) => (b.stock === true) - (a.stock === true) || order(a.type) - order(b.type) || a.name.localeCompare(b.name, 'tr'));
     make = card; label = ' ürün';
   }
   $('count').textContent = rows.length + label;
@@ -159,38 +175,64 @@ function draw() {
   $('list').className = 'grid' + (view === 'cmp' ? ' cmp' : '');
   $('list').replaceChildren(...(rows.length ? rows.slice(0, limit).map(make) : [el('div', 'empty', view === 'cmp' ? 'Bu filtrelerle birden çok mağazada bulunan ürün yok. "Tüm ürünler" sekmesine bakın veya filtreleri gevşetin.' : 'Bu filtrelerle ürün bulunamadı. Aramayı veya filtreleri gevşetin.')]));
   for (const b of $('tabs').children) b.setAttribute('aria-pressed', b.dataset.v === view);
-  for (const b of $('chips').children) { b.setAttribute('aria-pressed', b.textContent === type); b.hidden = view === 'cmp' && ORDER[b.textContent] > 4; }
+  for (const b of $('chips').children) { b.setAttribute('aria-pressed', b.textContent === type); b.hidden = view === 'cmp' && !cmpOk(b.textContent); }
   const s = new URLSearchParams();
+  if (game !== 'pokemon') s.set('oyun', game);
   for (const id of ['q', 'lang', 'shop', 'sort']) if ($(id).value) s.set(id, $(id).value);
-  if (view !== 'cmp') s.set('v', view); if (type !== TYPES[0]) s.set('t', type); if (!$('stock').checked) s.set('stok', '0'); if ($('drop').checked) s.set('yeni', '1');
+  if (view !== 'cmp') s.set('v', view); if (type !== G.types[0]) s.set('t', type); if (!$('stock').checked) s.set('stok', '0'); if ($('drop').checked) s.set('yeni', '1');
   try { history.replaceState(null, '', location.pathname + (s.size ? '?' + s : '')); } catch {}
 }
+const cmpOk = t => t === G.types[0] || G.cmp.includes(t);
 const reset = () => { limit = 48; draw(); };
-for (const t of TYPES) { const b = el('button', '', t); b.type = 'button'; b.onclick = () => { type = t; reset(); }; $('chips').append(b); }
-for (const b of $('tabs').children) b.onclick = () => { view = b.dataset.v; if (view === 'cmp' && ORDER[type] > 4) type = TYPES[0]; reset(); };
+for (const b of $('tabs').children) b.onclick = () => { view = b.dataset.v; if (view === 'cmp' && !cmpOk(type)) type = G.types[0]; reset(); };
 $('more').onclick = () => { limit += 48; draw(); };
 for (const id of ['q', 'lang', 'shop', 'sort', 'stock', 'drop']) $(id).addEventListener('input', reset);
 
-fetch('data.json', {cache: 'no-cache'}).then(r => { if (!r.ok) throw 0; return r.json(); }).then(d => {
+const cache = {};
+const load = g => cache[g] ||= fetch(GAMES[g].file, {cache: 'no-cache'}).then(r => { if (!r.ok) throw 0; return r.json(); }).catch(e => { delete cache[g]; throw e; });
+const fill = (id, names) => $(id).replaceChildren($(id).options[0], ...names.map(n => el('option', '', n)));
+
+async function show(g, params) {
+  game = g; G = GAMES[g]; items = []; type = G.types[0]; limit = 48;
+  document.documentElement.dataset.game = g;
+  document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--ink').trim();
+  for (const b of $('games').children) b.setAttribute('aria-pressed', b.dataset.g === g);
+  $('q').placeholder = G.hint;
+  $('q').value = $('lang').value = $('shop').value = '';
+  $('chips').replaceChildren(...G.types.map(t => { const b = el('button', '', t); b.type = 'button'; b.onclick = () => { type = t; reset(); }; return b; }));
+  for (const id of ['nShops', 'nItems', 'nStock']) $(id).textContent = '–';
+  $('count').textContent = 'Yükleniyor…'; $('scan').textContent = ''; $('more').hidden = true;
+  $('list').replaceChildren(); $('shops').replaceChildren();
+  let d;
+  try { d = await load(g); } catch {
+    if (game === g) { $('count').textContent = ''; $('list').replaceChildren(el('div', 'empty', 'Veri şu an yüklenemedi. Biraz sonra yeniden deneyin.')); }
+    return;
+  }
+  if (game !== g) return;  // bu sırada öbür sekmeye geçilmiş
   // Son taramada okunamayan mağazalar gösterilmez; yeniden okunabildiklerinde kendiliğinden geri gelirler.
   const live = d.shops.filter(s => s.status === 'ok' && s.products.length);
   for (const s of live) {
-    $('shop').append(el('option', '', s.name));
-    const g = GOOGLE[s.name] && link(el('a', 'gl', 'Google puanı ve yorumları'), gmaps(s.name));
-    if (g) g.setAttribute('aria-label', s.name + ' Google puanı ve yorumları');
-    $('shops').append(el('li', '', link(el('a', '', s.name, el('span', 'sm', s.products.length.toLocaleString('tr-TR') + ' ürün · ' + ago(s.updated))), s.url), g));
-    for (const p of s.products) items.push({...p, shop: s.name, hay: norm([p.name, p.type, p.lang, s.name, p.type === 'Elite Trainer Box' ? 'etb' : ''].join(' '))});
+    const gl = GOOGLE[s.name] && link(el('a', 'gl', 'Google puanı ve yorumları'), gmaps(s.name));
+    if (gl) gl.setAttribute('aria-label', s.name + ' Google puanı ve yorumları');
+    $('shops').append(el('li', '', link(el('a', '', s.name, el('span', 'sm', s.products.length.toLocaleString('tr-TR') + ' ürün · ' + ago(s.updated))), s.url), gl));
+    for (const p of s.products) items.push({...p, shop: s.name, hay: norm([p.name, p.group, p.type, p.lang, s.name, p.type === 'Elite Trainer Box' ? 'etb' : ''].join(' '))});
   }
+  fill('shop', live.map(s => s.name));
+  fill('lang', LANGS.filter(l => items.some(p => p.lang === l)));
   $('nShops').textContent = live.length;
   $('nItems').textContent = items.length.toLocaleString('tr-TR');
   $('nStock').textContent = items.filter(p => p.stock === true).length.toLocaleString('tr-TR');
-  $('foot').prepend('Son tarama: ' + ago(d.generated) + '. ');
-  const s = new URLSearchParams(location.search);
-  for (const id of ['q', 'lang', 'shop', 'sort']) if (s.get(id)) $(id).value = s.get(id);
-  if (s.get('v') === 'all') view = 'all'; if (TYPES.includes(s.get('t'))) type = s.get('t');
-  $('stock').checked = s.get('stok') !== '0'; $('drop').checked = s.get('yeni') === '1';
+  $('scan').textContent = 'Son tarama: ' + ago(d.generated) + '. ';
+  if (params) {
+    for (const id of ['q', 'lang', 'shop', 'sort']) if (params.get(id)) $(id).value = params.get(id);
+    if (params.get('v') === 'all') view = 'all'; if (G.types.includes(params.get('t'))) type = params.get('t');
+    $('stock').checked = params.get('stok') !== '0'; $('drop').checked = params.get('yeni') === '1';
+  }
   draw();
-}).catch(() => { $('count').textContent = ''; $('list').replaceChildren(el('div', 'empty', 'Veri şu an yüklenemedi. Biraz sonra yeniden deneyin.')); });
+}
+for (const b of $('games').children) b.onclick = () => { if (b.dataset.g !== game) show(b.dataset.g); };
+const first = new URLSearchParams(location.search);
+show(first.get('oyun') === 'mtg' ? 'mtg' : 'pokemon', first);
 </script>
 </body>
 </html>

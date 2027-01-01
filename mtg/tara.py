@@ -28,10 +28,11 @@ def product_urls(c, _):
         except Exception as e:
             error = e
     if shop.get("categories"):
-        urls += crawl.from_listing(c, shop["categories"], shop.get("link"))
+        for cat in shop["categories"]:  # ayrı ayrı: iki kategoride birden bulunan ürün menü bağlantısı sanılmasın
+            urls += crawl.from_listing(c, [cat], shop.get("link"))
     elif error:
         raise error
-    return list(dict.fromkeys(urls))
+    return [u for u in dict.fromkeys(urls) if "/account" not in u]
 
 
 def woocommerce(c):

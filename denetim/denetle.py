@@ -75,6 +75,18 @@ def check(cfg, get=fetch, before=None, now=None, rng=random):
     if len(dead) >= 2:
         bad.append("Açılmayan ürün bağlantıları: " + ", ".join(dead))
     notes.append(f"{len(live)} mağaza, {sum(len(s['products']) for s in live)} ürün, veriler {age:.1f} saatlik.")
+    if cfg.get("en_az_magic_magaza"):
+        try:
+            magic = json.loads(get(site + "mtg.json"))
+            hours = (now - datetime.fromisoformat(magic["generated"])).total_seconds() / 3600
+            ok = [s for s in magic["shops"] if s.get("status") == "ok" and s["products"]]
+            if hours > cfg["en_fazla_saat"]:
+                bad.append(f"Magic verileri {hours:.0f} saattir yenilenmedi.")
+            if len(ok) < cfg["en_az_magic_magaza"]:
+                bad.append(f"Magic bölümünde yalnızca {len(ok)} mağaza okunabiliyor.")
+            notes.append(f"Magic: {len(ok)} mağaza, {sum(len(s['products']) for s in ok)} ürün, veriler {hours:.1f} saatlik.")
+        except Exception as e:
+            bad.append(f"Magic verisi okunamıyor: {e}")
     return bad, notes
 
 
