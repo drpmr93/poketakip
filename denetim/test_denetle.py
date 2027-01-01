@@ -29,8 +29,8 @@ class T(unittest.TestCase):
         d = data(); d["shops"][0]["name"] = "Yeni ad"
         self.assertEqual(run(d, data()), [])
     def test_slots(self):
-        a, b = slots(datetime(2026, 12, 30, 5, 41, tzinfo=timezone.utc))
-        self.assertEqual((a.strftime("%d %H:%M"), b.strftime("%d %H:%M")), ("29 20:30", "30 08:30"))
+        a, b = slots(datetime(2026, 12, 30, 17, 41, tzinfo=timezone.utc))
+        self.assertEqual((a.strftime("%d %H:%M"), b.strftime("%d %H:%M")), ("29 20:30", "30 20:30"))
     def test_changes(self):
         p = lambda u, price, stock, **k: {"url": "https://a.test/" + u, "name": u, "price": price, "stock": stock, "type": "Tin", **k}
         s = lambda n, st, *ps: {"name": n, "status": st, "products": list(ps)}

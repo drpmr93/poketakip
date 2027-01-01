@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Son bildirim diliminde (Türkiye 08:30, 14:30, 20:30) sitede ne değiştiğini git geçmişinden yazar.
+"""Son bildirim diliminde (her gün Türkiye 20:30) sitede ne değiştiğini git geçmişinden yazar.
 Dilimler sabit olduğu için görev biraz geç çalışsa da hiçbir değişiklik atlanmaz veya iki kez bildirilmez."""
 import json
 import subprocess
@@ -16,7 +16,7 @@ SEALED = {"Booster Box", "Elite Trainer Box", "Booster Bundle", "Booster Pack", 
 def slots(now):
     now = now.astimezone(TR)
     day = now.replace(hour=0, minute=0, second=0, microsecond=0)
-    s = [day + timedelta(days=d, hours=h, minutes=30) for d in (-2, -1, 0) for h in (8, 14, 20)]
+    s = [day + timedelta(days=d, hours=h, minutes=30) for d in (-2, -1, 0) for h in (20,)]
     return [x for x in s if x <= now][-2:]
 
 
