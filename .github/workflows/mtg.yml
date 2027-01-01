@@ -22,7 +22,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: python mtg/test_mtg.py
-      - run: python mtg/tara.py "Geekside Cards"
+      - run: python mtg/tara.py
       - run: |
           git config user.name "poketakip-bot"
           git config user.email "actions@users.noreply.github.com"
